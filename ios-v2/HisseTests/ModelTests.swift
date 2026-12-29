@@ -36,4 +36,29 @@ struct ModelTests {
         #expect(reloaded.history(of: "tractions").first?.sets == [SetLog(reps: 8, kg: 0)])
         #expect(reloaded.history(of: "pompes").isEmpty)
     }
+
+    @Test func workoutLogsSetsAndMovesToNextExercise() throws {
+        let store = AppStore(defaults: try #require(UserDefaults(suiteName: "test-\(UUID())")))
+        let program = Program(name: "Test", entries: [ProgramEntry(exerciseId: "tractions", sets: 2, reps: 5, rest: 60),
+                                                      ProgramEntry(exerciseId: "pompes", sets: 1, reps: 10, rest: 30)])
+        store.start(program)
+        store.setKg(5)
+        store.validateSet()
+        store.validateSet() // ignored: resting
+        #expect(store.active?.done[0].count == 1)
+        store.skipRest()
+        store.setReps(4)
+        store.validateSet()
+        #expect(store.active?.entry == 1)
+        #expect(store.active?.reps == 10)
+        store.skipRest()
+        store.validateSet()
+        #expect(store.active?.isFinished == true)
+        store.finishWorkout()
+
+        #expect(store.active == nil)
+        #expect(store.history(of: "tractions").first?.sets == [SetLog(reps: 5, kg: 5), SetLog(reps: 4, kg: 5)])
+        #expect(store.lastKg("tractions") == 5)
+        #expect(store.history(of: "pompes").first?.sets == [SetLog(reps: 10, kg: 0)])
+    }
 }

@@ -1,10 +1,12 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct HisseApp: App {
     @State private var store = AppStore()
 
     init() {
+        UNUserNotificationCenter.current().delegate = RestNotification.delegate
         // Page titles in the brand font (SF Rounded), semibold rather than the system bold.
         func rounded(_ style: UIFont.TextStyle, _ size: CGFloat) -> UIFont {
             let base = UIFont.systemFont(ofSize: size, weight: .semibold)
@@ -26,14 +28,13 @@ enum AppTab: Hashable { case home, programs, exercises, settings }
 
 /// Liquid Glass tab bar: Accueil, Programmes, Exercices, Réglages.
 struct RootView: View {
+    @Environment(AppStore.self) private var store
     @State private var tab = AppTab.home
 
     var body: some View {
         TabView(selection: $tab) {
             Tab("Accueil", systemImage: "house.fill", value: AppTab.home) {
-                NavigationStack {
-                    Placeholder(title: "Accueil", symbol: "calendar", text: "La séance du jour apparaîtra ici.")
-                }
+                NavigationStack { HomeView().routes() }
             }
             Tab("Programmes", systemImage: "list.bullet.rectangle.fill", value: AppTab.programs) {
                 NavigationStack { ProgramsView().routes() }
@@ -50,6 +51,10 @@ struct RootView: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(Theme.lime)
         .sensoryFeedback(.selection, trigger: tab)
+        // A workout in progress always takes the whole screen, also when the app is reopened.
+        .fullScreenCover(isPresented: Binding(get: { store.active != nil }, set: { if !$0 { store.cancelWorkout() } })) {
+            NavigationStack { WorkoutView() }.tint(Theme.lime)
+        }
     }
 }
 
