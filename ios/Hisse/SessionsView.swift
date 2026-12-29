@@ -28,8 +28,7 @@ struct HomeView: View {
                 }
                 .padding(.top, 8)
 
-                Section2(title: "Les séances",
-                         caption: "\(describeSetCount(plan)) séries par séance avec \(describeRest(plan)) de repos entre chaque") {
+                Section2(title: "Les séances") {
                     VStack(spacing: 0) {
                         ForEach(sessions) { s in
                             if s.index > 0 { Divider().overlay(Theme.surface2) }
@@ -106,7 +105,13 @@ private struct CurrentSessionCard: View {
                     Text("Séance \(n)").font(.display(.title3))
                     StatusBadge(status: a.resting ? .resting : .available)
                     Spacer()
-                    NavigationLink("Détails", value: Route.session(e.id, n)).font(.footnote.weight(.semibold))
+                    NavigationLink(value: Route.session(e.id, n)) {
+                        Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.faint)
+                            .frame(width: 44, height: 44, alignment: .trailing) // full tap target
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel("Détails de la séance \(n)")
+                    .padding(.vertical, -10) // keep the header row height
                 }
                 Text(doneSets > 0 ? "\(doneSets) / \(session.sets.count) séries faites"
                      : "\(a.text.capitalizedFirst) · \(estimateDuration(session))")
@@ -133,14 +138,10 @@ private struct CurrentSessionCard: View {
 
 private struct Section2<Content: View>: View {
     let title: String
-    var caption: String?
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.display(.title3)).accessibilityAddTraits(.isHeader)
-                if let caption { Text(caption).font(.footnote).foregroundStyle(Theme.muted) }
-            }
+            Text(title).font(.display(.title3)).accessibilityAddTraits(.isHeader)
             content
         }
     }
