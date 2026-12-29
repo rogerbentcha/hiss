@@ -18,8 +18,6 @@ struct HomeView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                WeekStrip(program: store.displayProgram, availability: a)
-
                 VStack(alignment: .leading, spacing: 14) {
                     if store.isDemo {
                         HStack {
@@ -63,7 +61,11 @@ struct HomeView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
-        .tabRoot("Accueil", store)
+        .hisseBackground(e.primary)
+        .navigationTitle("Accueil")
+        // No header: the week card sits at the very top instead, like the reference.
+        .toolbarVisibility(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) { WeekHeader(store: store) }
     }
 }
 
@@ -292,47 +294,74 @@ private struct SessionRow: View {
     }
 }
 
-// MARK: - Week strip
+// MARK: - Week header
 
-/// This week, Monday to Sunday: a check on days a session was done, a dashed ring on the next possible day.
-private struct WeekStrip: View {
-    let program: Program, availability: Availability
+/// Top card of Accueil, under the status bar: brand, level and sessions, then this week (Monday to Sunday)
+/// with a check on days a session was done and a dashed ring on the next possible day.
+private struct WeekHeader: View {
+    let store: ExerciseStore
 
     var body: some View {
+        let e = store.exercise, program = store.displayProgram, a = store.availability
         let today = Day.today
         let monday = Day.add(today, -((Day.cal.component(.weekday, from: today) + 5) % 7))
         // Sessions validated without tracking have no real date: they stay off the calendar.
-        let done = Set(program.done.prefix(availability.nextIndex).filter { $0.skipped != true }.map(\.date))
-        let next = availability.cycleDone ? nil : Day.iso(availability.resting ? availability.availableFrom : today)
+        let done = Set(program.done.prefix(a.nextIndex).filter { $0.skipped != true }.map(\.date))
+        let next = a.cycleDone ? nil : Day.iso(a.resting ? a.availableFrom : today)
+        let shape = UnevenRoundedRectangle(bottomLeadingRadius: Theme.cardRadius, bottomTrailingRadius: Theme.cardRadius)
 
-        HStack(spacing: 0) {
-            ForEach(Array(["L", "Ma", "Me", "J", "V", "S", "D"].enumerated()), id: \.offset) { i, letter in
-                let date = Day.add(monday, i), iso = Day.iso(date)
-                let isToday = Day.cal.isDate(date, inSameDayAs: today)
-                let isDone = done.contains(iso), isNext = !isDone && iso == next
-                VStack(spacing: 8) {
-                    Text(letter).font(.subheadline.weight(.medium))
-                        .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.muted))
-                    ZStack {
-                        if isDone {
-                            Circle().fill(.tint)
-                            Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(Theme.onPrimary)
-                        } else {
-                            Circle().fill(Theme.surface2)
-                            if isNext { Circle().strokeBorder(.tint, style: StrokeStyle(lineWidth: 2, dash: [3, 3])) }
-                            Text("\(Day.cal.component(.day, from: date))").font(.subheadline.weight(.medium)).monospacedDigit()
-                                .foregroundStyle(Theme.subtle)
-                        }
-                    }
-                    .frame(width: 38, height: 38)
+        VStack(spacing: 18) {
+            HStack(spacing: 14) {
+                Label("Hisse", systemImage: e.symbol)
+                    .font(.display(.title3, .bold)).labelStyle(.titleAndIcon)
+                    .symbolRenderingMode(.monochrome)
+                Spacer()
+                Label { Text("Niveau \(e.level(for: program.max).label)") } icon: {
+                    Image(systemName: "rosette").foregroundStyle(e.primary)
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Day.long.string(from: date) + (isDone ? ", séance faite" : isNext ? ", prochaine séance possible" : "")
-                                    + (isToday ? ", aujourd'hui" : ""))
+                Label { Text("\(min(program.done.count, store.plan.count))/\(store.plan.count) séances") } icon: {
+                    Image(systemName: "flame.fill").foregroundStyle(.orange)
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .imageScale(.medium)
+            .foregroundStyle(.white)
+            .tint(e.primary)
+
+            HStack(spacing: 0) {
+                ForEach(Array(["L", "Ma", "Me", "J", "V", "S", "D"].enumerated()), id: \.offset) { i, letter in
+                    let date = Day.add(monday, i), iso = Day.iso(date)
+                    let isToday = Day.cal.isDate(date, inSameDayAs: today)
+                    let isDone = done.contains(iso), isNext = !isDone && iso == next
+                    VStack(spacing: 10) {
+                        Text(letter).font(.subheadline.weight(.medium))
+                            .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.muted))
+                        ZStack {
+                            if isDone {
+                                Circle().fill(.tint)
+                                Image(systemName: "checkmark").font(.headline.weight(.bold)).foregroundStyle(Theme.onPrimary)
+                            } else {
+                                Circle().fill(Theme.surface2)
+                                if isNext { Circle().strokeBorder(.tint, style: StrokeStyle(lineWidth: 2, dash: [3, 3])) }
+                                Text("\(Day.cal.component(.day, from: date))").font(.subheadline.weight(.medium)).monospacedDigit()
+                                    .foregroundStyle(Theme.subtle)
+                            }
+                        }
+                        .frame(width: 40, height: 40)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Day.long.string(from: date) + (isDone ? ", séance faite" : isNext ? ", prochaine séance possible" : "")
+                                        + (isToday ? ", aujourd'hui" : ""))
+                }
             }
         }
-        .card(padding: 14)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 18)
+        // Glass reaches up under the status bar; only the bottom corners are rounded.
+        .background { Color.clear.glassEffect(.regular, in: shape).ignoresSafeArea(edges: .top) }
+        .tint(e.primary)
     }
 }
 
