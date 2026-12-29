@@ -290,19 +290,24 @@ struct WorkoutView: View {
                     .font(.display(size: 76)).foregroundStyle(.tint).monospacedDigit().contentTransition(.numericText())
                 Text(e.plural).font(.title3).foregroundStyle(Theme.muted)
             }
-            GlassEffectContainer(spacing: 10) {
-                HStack {
-                    GlassIconButton(systemImage: "minus", label: "Une répétition de moins") { store.setValue(p.value - 1) }
-                    VStack(spacing: 2) {
-                        Text("Réalisées").font(.caption).foregroundStyle(Theme.subtle)
-                        Text("\(p.value)").font(.display(size: 26)).monospacedDigit().contentTransition(.numericText())
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .combine)
-                    GlassIconButton(systemImage: "plus", label: "Une répétition de plus") { store.setValue(p.value + 1) }
+            // Up to twice the target (the target is a minimum), never below what is already set.
+            let upper = e.clamp(Swift.max(plan[p.current] * 2, p.value, 10))
+            VStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Réalisées").font(.subheadline).foregroundStyle(Theme.subtle)
+                    Spacer()
+                    Text("\(p.value)").font(.display(size: 26)).monospacedDigit().contentTransition(.numericText())
                 }
-                .padding(10)
-                .background(Theme.surface2, in: .capsule)
+                .accessibilityHidden(true)
+                Slider(value: Binding(get: { Double(p.value) }, set: { store.setValue(Int($0.rounded())) }),
+                       in: 0...Double(upper), step: 1) {
+                    Text("Répétitions réalisées")
+                } minimumValueLabel: {
+                    Text("0").font(.footnote).foregroundStyle(Theme.muted)
+                } maximumValueLabel: {
+                    Text("\(upper)").font(.footnote).foregroundStyle(Theme.muted)
+                }
+                .accessibilityValue("\(p.value) \(e.plural)")
             }
             .sensoryFeedback(.selection, trigger: p.value)
 
