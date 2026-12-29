@@ -8,3 +8,5 @@ open Hisse.xcodeproj
 ```
 
 Tests: `xcodebuild -scheme Hisse -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test`
+
+Icon: `swift Tools/make-icon.swift Hisse/Assets.xcassets/AppIcon.appiconset` redraws the three variants (default, dark, tinted) from the web favicon's mark.

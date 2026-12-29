@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		163FCF0FAC88285A93F15C68 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */; };
 		1CBAE5BB8AAD3F7B66F1C7CA /* OnboardingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10B9295EF4CCB8C7DAFCB57 /* OnboardingViews.swift */; };
 		24A257456892918FE5BD5E18 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E02E8546BBDA2781175160A /* Model.swift */; };
 		3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13177CB8E90DBED962E779C /* HisseApp.swift */; };
@@ -35,6 +36,7 @@
 		46ADC1651C3D35408E6C04DE /* RestNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestNotification.swift; sourceTree = "<group>"; };
 		56F152A71A550F3844C5CDB6 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		5AC19EA974EC5624DE0BA617 /* Hisse.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hisse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7F9B640949DD31C79A1B8560 /* HisseTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HisseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		879CE1762E65C499ADD9F769 /* SessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsView.swift; sourceTree = "<group>"; };
 		B13177CB8E90DBED962E779C /* HisseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HisseApp.swift; sourceTree = "<group>"; };
@@ -74,6 +76,7 @@
 		9160CD344EB6BF1FED498C1C /* Hisse */ = {
 			isa = PBXGroup;
 			children = (
+				6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */,
 				B13177CB8E90DBED962E779C /* HisseApp.swift */,
 				0E02E8546BBDA2781175160A /* Model.swift */,
 				F10B9295EF4CCB8C7DAFCB57 /* OnboardingViews.swift */,
@@ -95,6 +98,7 @@
 			buildConfigurationList = 3C5BA34140A9ABE194A192DC /* Build configuration list for PBXNativeTarget "Hisse" */;
 			buildPhases = (
 				684202168F1B164FDA9C9893 /* Sources */,
+				52CEEC04F3046C45E0762CA3 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -158,6 +162,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		52CEEC04F3046C45E0762CA3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				163FCF0FAC88285A93F15C68 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		684202168F1B164FDA9C9893 /* Sources */ = {
