@@ -7,7 +7,12 @@ import Observation
     let exercise: Exercise
     let demo: Program
     private(set) var state: StoredState { didSet { save(state, exercise.storageKeys.state) } }
-    private(set) var workout: WorkoutProgress? { didSet { save(workout, exercise.storageKeys.workout) } }
+    private(set) var workout: WorkoutProgress? {
+        didSet {
+            save(workout, exercise.storageKeys.workout)
+            RestNotification.sync(self)
+        }
+    }
 
     init(_ exercise: Exercise, defaults: UserDefaults = .standard) {
         self.exercise = exercise

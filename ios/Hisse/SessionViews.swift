@@ -240,6 +240,7 @@ struct WorkoutView: View {
         }
         .sensoryFeedback(.warning, trigger: restEnded)
         .sensoryFeedback(.success, trigger: validated)
+        .task { await RestNotification.requestPermission() }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

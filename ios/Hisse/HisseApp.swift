@@ -1,8 +1,11 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct HisseApp: App {
     @State private var model = AppModel()
+
+    init() { UNUserNotificationCenter.current().delegate = RestNotification.delegate }
 
     var body: some Scene {
         WindowGroup {
@@ -68,8 +71,9 @@ extension View {
     func tabRoot(_ title: String, _ store: ExerciseStore) -> some View {
         hisseBackground(store.exercise.primary)
             .navigationTitle(title)
-            .toolbarTitleDisplayMode(.large)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { ExerciseMenu() } }
+            // Large title in the header bar, on the left; the program switcher on the right.
+            .toolbarTitleDisplayMode(.inlineLarge)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { ExerciseMenu() } }
     }
 }
 
