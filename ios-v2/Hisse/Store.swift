@@ -4,6 +4,7 @@ import Observation
 /// Whole app state, saved as JSON in UserDefaults after every change.
 @Observable final class AppStore {
     var programs: [Program] { didSet { save(programs, "programs") } }
+    var activeProgramId: UUID? { didSet { save(activeProgramId, "activeProgram") } }
     private(set) var logs: [SessionLog] { didSet { save(logs, "logs") } }
     var bodyWeight: Double { didSet { defaults.set(bodyWeight, forKey: "bodyWeight") } }
     /// The workout in progress, if any.
@@ -20,6 +21,7 @@ import Observation
         self.defaults = defaults
         // First launch: one example program, so the app is never empty.
         programs = Self.load(defaults, "programs") ?? [.example]
+        activeProgramId = Self.load(defaults, "activeProgram")
         logs = Self.load(defaults, "logs") ?? []
         bodyWeight = defaults.object(forKey: "bodyWeight") as? Double ?? 75
         active = Self.load(defaults, "active")
@@ -33,7 +35,8 @@ import Observation
 
     func delete(_ program: Program) { programs.removeAll { $0.id == program.id } }
 
-    func programs(on weekday: Int) -> [Program] { programs.filter { $0.days.contains(weekday) } }
+    /// The chosen program, else the first one (so deleting the active one never leaves the home screen empty).
+    var activeProgram: Program? { programs.first { $0.id == activeProgramId } ?? programs.first }
 
     // MARK: History
 
@@ -52,15 +55,17 @@ import Observation
 
     func reset() {
         programs = [.example]
+        activeProgramId = nil
         logs = []
         active = nil
     }
 
     // MARK: Workout
 
-    func start(_ program: Program) {
-        guard let first = program.entries.first else { return }
-        active = ActiveWorkout(program: program, done: program.entries.map { _ in [] }, reps: first.reps, kg: lastKg(first.exerciseId))
+    func start(_ workout: Workout, of program: Program) {
+        guard let first = workout.entries.first else { return }
+        active = ActiveWorkout(programName: program.name, workout: workout, done: workout.entries.map { _ in [] },
+                               reps: first.reps, kg: lastKg(first.exerciseId))
     }
 
     func setReps(_ reps: Int) { active?.reps = max(0, min(999, reps)) }
@@ -104,8 +109,8 @@ import Observation
     func finishWorkout() {
         guard let w = active else { return }
         if w.setCount > 0 {
-            let exercises = zip(w.program.entries, w.done).filter { !$1.isEmpty }.map { ExerciseLog(exerciseId: $0.exerciseId, sets: $1) }
-            add(SessionLog(date: w.started, programName: w.program.name, exercises: exercises))
+            let exercises = zip(w.workout.entries, w.done).filter { !$1.isEmpty }.map { ExerciseLog(exerciseId: $0.exerciseId, sets: $1) }
+            add(SessionLog(date: w.started, programName: w.programName, workoutName: w.workout.name, exercises: exercises))
         }
         active = nil
     }

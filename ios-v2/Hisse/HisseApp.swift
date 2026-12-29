@@ -69,7 +69,7 @@ struct RootView: View {
     }
 }
 
-enum Route: Hashable { case exercise(String), program(UUID), history }
+enum Route: Hashable { case exercise(String), program(UUID), workout(program: UUID, workout: UUID), history }
 
 private struct Routes: ViewModifier {
     func body(content: Content) -> some View {
@@ -77,6 +77,7 @@ private struct Routes: ViewModifier {
             switch route {
             case .exercise(let id): if let e = Exercise.find(id) { ExerciseDetailView(exercise: e) }
             case .program(let id): ProgramEditor(id: id)
+            case .workout(let p, let w): WorkoutEditor(programId: p, id: w)
             case .history: HistoryView()
             }
         }

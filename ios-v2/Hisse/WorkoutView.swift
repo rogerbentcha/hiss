@@ -33,7 +33,7 @@ struct WorkoutView: View {
             .animation(.smooth(duration: 0.22), value: w.setCount)
         }
         .hisseBackground()
-        .navigationTitle(w.program.name)
+        .navigationTitle(w.workout.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -75,7 +75,7 @@ struct WorkoutView: View {
     private func progress(_ w: ActiveWorkout, _ entry: ProgramEntry) -> some View {
         let done = w.done[w.entry].count
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Exercice \(w.entry + 1) sur \(w.program.entries.count) · série \(done + 1) sur \(entry.sets)")
+            Text("Exercice \(w.entry + 1) sur \(w.workout.entries.count) · série \(done + 1) sur \(entry.sets)")
                 .font(.footnote).foregroundStyle(Theme.subtle).monospacedDigit()
             HStack(spacing: 6) {
                 ForEach(0..<entry.sets, id: \.self) { i in
@@ -135,8 +135,8 @@ struct WorkoutView: View {
 
     private func plan(_ w: ActiveWorkout) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Programme du jour").font(.display(.headline)).padding(.bottom, 6)
-            ForEach(Array(w.program.entries.enumerated()), id: \.element.id) { i, entry in
+            Text("Séance du jour").font(.display(.headline)).padding(.bottom, 6)
+            ForEach(Array(w.workout.entries.enumerated()), id: \.element.id) { i, entry in
                 let done = w.done[i], isCurrent = i == w.entry
                 HStack(spacing: 10) {
                     SetDot(number: i + 1, state: done.count >= entry.sets ? .done : isCurrent ? .active : .pending, size: 30)

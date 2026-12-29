@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Programmes: every program with its days and exercises.
+/// Programmes: every program with its séances; one of them is followed.
 struct ProgramsView: View {
     @Environment(AppStore.self) private var store
     @State private var created: UUID?
@@ -12,7 +12,7 @@ struct ProgramsView: View {
                 ZStack {
                     // Hidden link: a visible one would add List's own chevron next to the card's.
                     NavigationLink(value: Route.program(p.id)) { EmptyView() }.opacity(0)
-                    ProgramRow(program: p)
+                    ProgramRow(program: p, isActive: store.activeProgram?.id == p.id)
                 }
                 .accessibilityAddTraits(.isButton)
                 .listRowBackground(Color.clear)
@@ -31,7 +31,7 @@ struct ProgramsView: View {
                 ContentUnavailableView {
                     Label("Aucun programme", systemImage: "list.bullet.rectangle")
                 } description: {
-                    Text("Un programme regroupe des exercices et les jours où tu les fais.")
+                    Text("Un programme regroupe des séances, chacune sur un jour de la semaine.")
                 } actions: {
                     Button("Créer un programme", action: create).buttonStyle(.glassProminent).foregroundStyle(Theme.onPrimary)
                 }
@@ -54,17 +54,17 @@ struct ProgramsView: View {
 }
 
 private struct ProgramRow: View {
-    let program: Program
+    let program: Program, isActive: Bool
 
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(program.name).font(.display(.headline))
-                // Not a Label: inside a List it gets the wide list-row icon spacing.
-                HStack(spacing: 6) { Image(systemName: "calendar"); Text(formatDays(program.days)) }
-                    .font(.footnote).foregroundStyle(Theme.subtle)
-                Text(program.entries.isEmpty ? "Aucun exercice"
-                     : program.entries.compactMap { e in e.exercise.map { "\($0.name) \(e.sets)×\(e.reps)" } }.joined(separator: " · "))
+                HStack(alignment: .firstTextBaseline) {
+                    Text(program.name).font(.display(.headline))
+                    if isActive { Text("Suivi").font(.footnote.weight(.medium)).foregroundStyle(.tint) }
+                }
+                Text(program.workouts.isEmpty ? "Aucune séance"
+                     : program.workouts.sorted { $0.day < $1.day }.map { "\($0.name) (\(Day.names[$0.day - 1].prefix(3)).)" }.joined(separator: " · "))
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
             Spacer()
@@ -76,12 +76,13 @@ private struct ProgramRow: View {
     }
 }
 
-/// Edits a program in place: every change is saved right away.
+/// Edits a program in place: its name, whether it is followed, and its séances.
 struct ProgramEditor: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let id: UUID
     @State private var confirmDelete = false
+    @State private var created: UUID?
 
     var body: some View {
         // By id rather than by index, so deleting the program can't leave a dangling index binding.
@@ -92,21 +93,31 @@ struct ProgramEditor: View {
                     TextField("Nom du programme", text: p.name).font(.body).submitLabel(.done)
                 }
 
-                GlassSection("Jours", footer: "La séance apparaît sur l'accueil ces jours-là.") {
-                    DayPicker(days: p.days)
+                if store.activeProgram?.id == id {
+                    Label("Programme suivi : ses séances sont sur l'accueil", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.medium)).foregroundStyle(.tint).frame(maxWidth: .infinity, alignment: .leading)
+                        .card(padding: 16)
+                } else {
+                    Button { store.activeProgramId = id } label: {
+                        Label("Suivre ce programme", systemImage: "checkmark.circle").font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Exercices").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
-                    ForEach(p.entries) { $entry in
-                        EntryCard(entry: $entry, entries: p.entries)
+                    Text("Séances").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
+                    ForEach(p.wrappedValue.workouts.sorted { $0.day < $1.day }) { w in
+                        NavigationLink(value: Route.workout(program: id, workout: w.id)) { WorkoutRow(workout: w) }
+                            .buttonStyle(.plain)
                     }
-                    Menu {
-                        ForEach(Exercise.catalog) { e in
-                            Button(e.name, systemImage: e.symbol) { p.wrappedValue.entries.append(ProgramEntry(exerciseId: e.id)) }
-                        }
+                    Button {
+                        let used = Set(p.wrappedValue.workouts.map(\.day))
+                        let w = Workout(name: "Séance \(p.wrappedValue.workouts.count + 1)", day: (1...7).first { !used.contains($0) } ?? 1)
+                        p.wrappedValue.workouts.append(w)
+                        created = w.id
                     } label: {
-                        Label("Ajouter un exercice", systemImage: "plus").font(.headline).frame(maxWidth: .infinity)
+                        Label("Ajouter une séance", systemImage: "plus").font(.headline).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glass)
                     .controlSize(.large)
@@ -134,21 +145,111 @@ struct ProgramEditor: View {
         .hisseBackground()
         .navigationTitle(p.wrappedValue.name.isEmpty ? "Programme" : p.wrappedValue.name)
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: p.wrappedValue.days)
+        .navigationDestination(item: $created) { WorkoutEditor(programId: id, id: $0) }
     }
 }
 
-/// Seven round toggles, Monday to Sunday.
+private struct WorkoutRow: View {
+    let workout: Workout
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(workout.name).font(.display(.headline))
+                // Not a Label: keeps the icon close to the text, like the other rows.
+                HStack(spacing: 6) { Image(systemName: "calendar"); Text(Day.names[workout.day - 1].capitalizedFirst) }
+                    .font(.footnote).foregroundStyle(Theme.subtle)
+                Text(workout.entries.isEmpty ? "Aucun exercice"
+                     : workout.entries.compactMap { e in e.exercise.map { "\($0.name) \(e.sets)×\(e.reps)" } }.joined(separator: " · "))
+                    .font(.footnote).foregroundStyle(Theme.muted)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Theme.faint)
+        }
+        .card(padding: 16)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Edits one séance of a program in place: name, day and exercises.
+struct WorkoutEditor: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let programId: UUID, id: UUID
+    @State private var confirmDelete = false
+
+    var body: some View {
+        let w = Binding(
+            get: { store.programs.first { $0.id == programId }?.workouts.first { $0.id == id } ?? Workout(name: "") },
+            set: { new in
+                guard var p = store.programs.first(where: { $0.id == programId }),
+                      let i = p.workouts.firstIndex(where: { $0.id == id }) else { return }
+                p.workouts[i] = new
+                store.upsert(p)
+            })
+        ScrollView {
+            VStack(spacing: 24) {
+                GlassSection("Nom") {
+                    TextField("Nom de la séance", text: w.name).font(.body).submitLabel(.done)
+                }
+
+                GlassSection("Jour", footer: "La séance apparaît sur l'accueil ce jour-là, quand son programme est suivi.") {
+                    DayPicker(day: w.day)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Exercices").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
+                    ForEach(w.entries) { $entry in
+                        EntryCard(entry: $entry, entries: w.entries)
+                    }
+                    Menu {
+                        ForEach(Exercise.catalog) { e in
+                            Button(e.name, systemImage: e.symbol) { w.wrappedValue.entries.append(ProgramEntry(exerciseId: e.id)) }
+                        }
+                    } label: {
+                        Label("Ajouter un exercice", systemImage: "plus").font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                }
+
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label("Supprimer la séance", systemImage: "trash").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                .foregroundStyle(.red)
+                .confirmationDialog("Supprimer « \(w.wrappedValue.name) » ?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                    Button("Supprimer", role: .destructive) {
+                        dismiss()
+                        guard var p = store.programs.first(where: { $0.id == programId }) else { return }
+                        p.workouts.removeAll { $0.id == id }
+                        store.upsert(p)
+                    }
+                } message: {
+                    Text("L'historique des séances déjà faites est gardé.")
+                }
+            }
+            .padding([.horizontal, .bottom], 16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .hisseBackground()
+        .navigationTitle(w.wrappedValue.name.isEmpty ? "Séance" : w.wrappedValue.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.selection, trigger: w.wrappedValue.day)
+    }
+}
+
+/// Seven round buttons, Monday to Sunday; exactly one is chosen.
 struct DayPicker: View {
-    @Binding var days: Set<Int>
+    @Binding var day: Int
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(1...7, id: \.self) { d in
-                let on = days.contains(d)
-                Button {
-                    if on { days.remove(d) } else { days.insert(d) }
-                } label: {
+                let on = day == d
+                Button { day = d } label: {
                     Text(Day.letters[d - 1]).font(.subheadline.weight(.semibold))
                         .foregroundStyle(on ? Theme.onPrimary : Theme.subtle)
                         .frame(width: 40, height: 40)
@@ -163,7 +264,7 @@ struct DayPicker: View {
     }
 }
 
-/// One exercise of the program: sets, reps and rest, plus reorder and delete.
+/// One exercise of the séance: sets, reps and rest, plus reorder and delete.
 private struct EntryCard: View {
     @Binding var entry: ProgramEntry
     @Binding var entries: [ProgramEntry]

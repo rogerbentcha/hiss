@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// Accueil: this week, today's programs and the others.
+/// Accueil: this week, then the active program's séances for today and the others.
 struct HomeView: View {
     @Environment(AppStore.self) private var store
 
     var body: some View {
         let today = Day.weekday(.now)
-        let todays = store.programs(on: today).filter { !$0.entries.isEmpty }
-        let others = store.programs.filter { p in !p.entries.isEmpty && !todays.contains { $0.id == p.id } }
+        let program = store.activeProgram
+        let todays = program?.workouts(on: today) ?? []
+        let others = program?.workouts.filter { w in !w.entries.isEmpty && w.day != today } ?? []
 
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
@@ -16,14 +17,14 @@ struct HomeView: View {
                     if todays.isEmpty {
                         RestDayCard(next: nextPlanned(after: today))
                     }
-                    ForEach(todays) { p in TodayCard(program: p, doneToday: doneToday(p)) }
+                    if let program { ForEach(todays) { w in TodayCard(program: program, workout: w, doneToday: doneToday(w, of: program)) } }
                 }
 
-                if !others.isEmpty {
+                if let program, !others.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Autres programmes").font(.display(.title3)).accessibilityAddTraits(.isHeader)
+                        Text("Autres séances").font(.display(.title3)).accessibilityAddTraits(.isHeader)
                         VStack(spacing: 8) {
-                            ForEach(others) { p in OtherRow(program: p) }
+                            ForEach(others) { w in OtherRow(program: program, workout: w) }
                         }
                     }
                 }
@@ -38,15 +39,15 @@ struct HomeView: View {
         .safeAreaInset(edge: .top, spacing: 0) { WeekHeader() }
     }
 
-    private func doneToday(_ p: Program) -> Bool {
-        store.logs.contains { $0.programName == p.name && Day.cal.isDateInToday($0.date) }
+    private func doneToday(_ w: Workout, of p: Program) -> Bool {
+        store.logs.contains { $0.programName == p.name && $0.workoutName == w.name && Day.cal.isDateInToday($0.date) }
     }
 
-    /// First program planned in the next six days: « Haut du corps, jeudi ».
+    /// First séance planned in the next six days: « Haut du corps, jeudi ».
     private func nextPlanned(after today: Int) -> String? {
         for offset in 1...6 {
             let d = (today + offset - 1) % 7 + 1
-            if let p = store.programs(on: d).first(where: { !$0.entries.isEmpty }) { return "\(p.name), \(Day.names[d - 1])" }
+            if let w = store.activeProgram?.workouts(on: d).first { return "\(w.name), \(Day.names[d - 1])" }
         }
         return nil
     }
@@ -54,20 +55,20 @@ struct HomeView: View {
 
 private struct TodayCard: View {
     @Environment(AppStore.self) private var store
-    let program: Program
+    let program: Program, workout: Workout
     let doneToday: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(program.name).font(.display(.title2))
+                Text(workout.name).font(.display(.title2))
                 Spacer()
                 if doneToday {
                     Label("Faite", systemImage: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(.tint)
                 }
             }
             VStack(spacing: 10) {
-                ForEach(program.entries) { entry in
+                ForEach(workout.entries) { entry in
                     HStack(spacing: 12) {
                         RowIcon(symbol: entry.exercise?.symbol ?? "questionmark")
                         VStack(alignment: .leading, spacing: 2) {
@@ -81,7 +82,7 @@ private struct TodayCard: View {
                 }
             }
             PrimaryButton(title: doneToday ? "Refaire la séance" : "Commencer la séance", systemImage: "play.fill") {
-                store.start(program)
+                store.start(workout, of: program)
             }
             .controlSize(.large)
         }
@@ -96,7 +97,7 @@ private struct RestDayCard: View {
             RowIcon(symbol: "moon.zzz.fill", size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Pas de séance prévue").font(.display(.headline))
-                Text(next.map { "Prochaine : \($0)" } ?? "Choisis des jours dans un programme.")
+                Text(next.map { "Prochaine : \($0)" } ?? "Ajoute des séances à ton programme.")
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
             Spacer()
@@ -108,16 +109,16 @@ private struct RestDayCard: View {
 
 private struct OtherRow: View {
     @Environment(AppStore.self) private var store
-    let program: Program
+    let program: Program, workout: Workout
 
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(program.name).font(.display(.headline))
-                Text(formatDays(program.days)).font(.footnote).foregroundStyle(Theme.muted)
+                Text(workout.name).font(.display(.headline))
+                Text(Day.names[workout.day - 1].capitalizedFirst).font(.footnote).foregroundStyle(Theme.muted)
             }
             Spacer()
-            GlassIconButton(systemImage: "play.fill", label: "Commencer \(program.name)") { store.start(program) }
+            GlassIconButton(systemImage: "play.fill", label: "Commencer \(workout.name)") { store.start(workout, of: program) }
         }
         .card(padding: 14)
     }
@@ -131,7 +132,7 @@ private struct WeekHeader: View {
     var body: some View {
         let today = Day.today, monday = Day.monday(of: today)
         let doneDays = Set(store.logs.filter { $0.date >= monday }.map { Day.cal.startOfDay(for: $0.date) })
-        let planned = Set(store.programs.filter { !$0.entries.isEmpty }.flatMap(\.days))
+        let planned = Set(store.activeProgram?.workouts.filter { !$0.entries.isEmpty }.map(\.day) ?? [])
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: Theme.cardRadius, bottomTrailingRadius: Theme.cardRadius)
 
         VStack(spacing: 18) {

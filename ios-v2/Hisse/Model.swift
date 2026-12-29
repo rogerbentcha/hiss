@@ -211,7 +211,7 @@ struct Exercise: Identifiable, Hashable {
 
 // MARK: - Programs
 
-/// One exercise in a program, with its fixed targets.
+/// One exercise in a séance, with its fixed targets.
 struct ProgramEntry: Codable, Hashable, Identifiable {
     var id = UUID()
     var exerciseId: String
@@ -223,16 +223,32 @@ struct ProgramEntry: Codable, Hashable, Identifiable {
     var exercise: Exercise? { Exercise.find(exerciseId) }
 }
 
-struct Program: Codable, Hashable, Identifiable {
+/// A séance: exercises done on one fixed weekday.
+struct Workout: Codable, Hashable, Identifiable {
     var id = UUID()
     var name: String
     /// 1 = lundi … 7 = dimanche.
-    var days: Set<Int> = []
+    var day = 1
     var entries: [ProgramEntry] = []
+}
 
-    static let example = Program(name: "Haut du corps", days: [1, 4], entries: [
-        ProgramEntry(exerciseId: "tractions", sets: 4, reps: 6, rest: 120),
-        ProgramEntry(exerciseId: "pompes", sets: 3, reps: 12, rest: 90),
+/// One or more séances; only the active program shows on the home screen.
+struct Program: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var name: String
+    var workouts: [Workout] = []
+
+    func workouts(on weekday: Int) -> [Workout] { workouts.filter { $0.day == weekday && !$0.entries.isEmpty } }
+
+    static let example = Program(name: "Mon programme", workouts: [
+        Workout(name: "Haut du corps", day: 1, entries: [
+            ProgramEntry(exerciseId: "tractions", sets: 4, reps: 6, rest: 120),
+            ProgramEntry(exerciseId: "pompes", sets: 3, reps: 12, rest: 90),
+        ]),
+        Workout(name: "Bas du corps", day: 4, entries: [
+            ProgramEntry(exerciseId: "squats", sets: 3, reps: 15, rest: 90),
+            ProgramEntry(exerciseId: "fentes", sets: 3, reps: 10, rest: 90),
+        ]),
     ])
 }
 
@@ -253,6 +269,8 @@ struct SessionLog: Codable, Hashable, Identifiable {
     var id = UUID()
     var date: Date
     var programName: String
+    /// Optional so logs saved before séances existed still load.
+    var workoutName: String?
     var exercises: [ExerciseLog]
 }
 
@@ -291,9 +309,10 @@ struct RestTimerState: Codable, Hashable {
 
 /// Saved after every change, so a workout survives the app being closed.
 struct ActiveWorkout: Codable, Hashable {
-    var program: Program
+    var programName: String
+    var workout: Workout
     var started = Date.now
-    /// Index in `program.entries`.
+    /// Index in `workout.entries`.
     var entry = 0
     /// Sets done so far, one list per entry.
     var done: [[SetLog]]
@@ -301,7 +320,7 @@ struct ActiveWorkout: Codable, Hashable {
     var kg: Double
     var timer = RestTimerState.idle
 
-    var current: ProgramEntry? { program.entries.indices.contains(entry) ? program.entries[entry] : nil }
+    var current: ProgramEntry? { workout.entries.indices.contains(entry) ? workout.entries[entry] : nil }
     var isFinished: Bool { current == nil }
     var setCount: Int { done.map(\.count).reduce(0, +) }
 }
@@ -350,11 +369,6 @@ enum Day {
     static let short = formatter("EEE d MMM")
     /// « lundi 3 novembre »
     static let long = formatter("EEEE d MMMM")
-}
-
-/// « lun., jeu. » in week order.
-func formatDays(_ days: Set<Int>) -> String {
-    days.isEmpty ? "Aucun jour" : days.sorted().map { String(Day.names[$0 - 1].prefix(3)) + "." }.joined(separator: ", ")
 }
 
 extension String {

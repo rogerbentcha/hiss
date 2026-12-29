@@ -78,8 +78,8 @@ struct HistoryView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(log.programName).font(.display(.headline))
-                                Text(Day.long.string(from: log.date).capitalizedFirst).font(.footnote).foregroundStyle(Theme.muted)
+                                Text(log.workoutName ?? log.programName).font(.display(.headline))
+                                Text(Day.long.string(from: log.date).capitalizedFirst + (log.workoutName != nil ? " · \(log.programName)" : "")).font(.footnote).foregroundStyle(Theme.muted)
                             }
                             Spacer()
                             Menu {
