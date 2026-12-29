@@ -203,8 +203,6 @@ struct WorkoutView: View {
                     .accessibilityHidden(true)
                 }
 
-                RestTimerPill(left: left, running: running, label: label, rest: store.session.rest, store: store)
-
                 // Current set
                 Group {
                     if allDone {
@@ -251,13 +249,17 @@ struct WorkoutView: View {
         .navigationTitle("Séance \(store.sessionIndex + 1)")
         .navigationBarTitleDisplayMode(.inline)
         .footerBar {
-            if allDone {
-                PrimaryButton(title: "Terminer la séance", systemImage: "checkmark") { finish(doneSets: doneSets) }
-            } else {
-                Button { finish(doneSets: doneSets) } label: {
-                    Label("Terminer la séance", systemImage: "checkmark").font(.headline).frame(maxWidth: .infinity)
+            // Rest timer pinned with the finish button, always in reach.
+            VStack(spacing: 8) {
+                RestTimerPill(left: left, running: running, label: label, rest: store.session.rest, store: store)
+                if allDone {
+                    PrimaryButton(title: "Terminer la séance", systemImage: "checkmark") { finish(doneSets: doneSets) }
+                } else {
+                    Button { finish(doneSets: doneSets) } label: {
+                        Label("Terminer la séance", systemImage: "checkmark").font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
                 }
-                .buttonStyle(.glass)
             }
         }
         // Tick while the rest timer runs; stop it at zero and buzz.
@@ -327,40 +329,36 @@ struct WorkoutView: View {
     }
 }
 
-/// Rest timer pill on Liquid Glass: play/pause, stop, time left, and ±adjustments.
+/// Compact rest timer pill on Liquid Glass: play/pause, reset, ±adjustments and time left.
 private struct RestTimerPill: View {
     let left: Int, running: Bool, label: String, rest: Int
     let store: ExerciseStore
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
-            VStack(spacing: 10) {
-                HStack(spacing: 10) {
-                    GlassIconButton(systemImage: running ? "pause.fill" : "play.fill",
-                                    label: running ? "Mettre le repos en pause" : left > 0 ? "Reprendre le repos" : "Lancer \(formatRest(rest)) de repos",
-                                    prominent: true, size: 60) { store.togglePause() }
-                        .contentTransition(.symbolEffect(.replace))
-                    GlassIconButton(systemImage: "xmark", label: "Arrêter le repos", size: 60) { store.skipRest() }
-                    Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(label).font(.display(.subheadline, .medium))
-                        Text(formatClock(left)).font(.display(size: 44, .light)).monospacedDigit()
-                            .contentTransition(.numericText(countsDown: true))
-                            .accessibilityAddTraits(.updatesFrequently)
-                    }
-                    .foregroundStyle(.tint)
-                }
-                .padding(.leading, 14).padding(.trailing, 24).padding(.vertical, 14)
-                .glassEffect(.regular, in: .capsule)
-
-                HStack(spacing: 8) {
-                    Button("−15 s") { store.adjustRest(-15) }
-                    Button("+30 s") { store.adjustRest(30, forceRun: true) }
-                }
-                .buttonStyle(.glass)
-                .font(.footnote.weight(.medium))
+        HStack(spacing: 8) {
+            GlassIconButton(systemImage: running ? "pause.fill" : "play.fill",
+                            label: running ? "Mettre le repos en pause" : left > 0 ? "Reprendre le repos" : "Lancer \(formatRest(rest)) de repos",
+                            prominent: true, size: 32) { store.togglePause() }
+                .contentTransition(.symbolEffect(.replace))
+            GlassIconButton(systemImage: "arrow.counterclockwise", label: "Remettre le repos à zéro", size: 32) { store.skipRest() }
+            Group {
+                Button("−15 s") { store.adjustRest(-15) }
+                Button("+30 s") { store.adjustRest(30, forceRun: true) }
             }
+            .buttonStyle(.glass).controlSize(.small)
+            .lineLimit(1).fixedSize()
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(label).font(.caption.weight(.medium)).lineLimit(1)
+                Text(formatClock(left)).font(.display(size: 28, .regular)).monospacedDigit()
+                    .contentTransition(.numericText(countsDown: true))
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+            .foregroundStyle(.tint)
         }
+        .font(.footnote.weight(.medium))
+        .padding(.leading, 6).padding(.trailing, 18).padding(.vertical, 6)
+        .glassEffect(.regular, in: .capsule)
         .animation(.smooth(duration: 0.16), value: running)
     }
 }
