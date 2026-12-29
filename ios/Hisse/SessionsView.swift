@@ -1,15 +1,16 @@
 import Charts
 import SwiftUI
 
-/// « Mes séances » dashboard.
-struct SessionsView: View {
+// MARK: - Tabs
+
+/// Accueil: the session in progress and the list of sessions.
+struct HomeView: View {
     @Environment(AppModel.self) private var model
     let store: ExerciseStore
 
     var body: some View {
-        let e = store.exercise, program = store.displayProgram, plan = store.plan
-        let a = store.availability
-        let sessions = SessionView.build(e, program, plan, a)
+        let e = store.exercise, plan = store.plan
+        let sessions = SessionView.build(e, store.displayProgram, plan, store.availability)
 
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
@@ -18,24 +19,14 @@ struct SessionsView: View {
                         HStack {
                             Text("Exemple de programme.").font(.footnote).foregroundStyle(Theme.subtle)
                             Spacer()
-                            Button("Fais l'onboarding") { model.path.append(.welcome(e.id)) }
+                            Button("Fais l'onboarding") { model.push(.welcome(e.id)) }
                                 .buttonStyle(.glass).controlSize(.small).font(.footnote.weight(.semibold))
                         }
                         .card(padding: 12)
                     }
-                    PrimaryButton(title: a.cycleDone ? "Passer le test" : "Voir la séance \(a.nextIndex + 1)",
-                                  systemImage: a.cycleDone ? "flag.checkered" : "play.fill") {
-                        model.path.append(a.cycleDone ? .max(e.id) : .session(e.id, a.nextIndex + 1))
-                    }
-                    .controlSize(.large)
+                    Section2(title: "Séance en cours") { CurrentSessionCard(store: store) }
                 }
-                .padding(.top, 12)
-
-                Section2(title: "Suivis") {
-                    StatsGrid(exercise: e, program: program, count: plan.count)
-                    RepsChart(exercise: e, sessions: sessions, defaultIndex: a.nextIndex)
-                    GoalProgress(exercise: e, max: program.max)
-                }
+                .padding(.top, 8)
 
                 Section2(title: "Les séances",
                          caption: "\(describeSetCount(plan)) séries par séance avec \(describeRest(plan)) de repos entre chaque") {
@@ -48,22 +39,98 @@ struct SessionsView: View {
                     }
                     .card(padding: 14)
                 }
-
-                TrackingCalendar(program: program, availability: a)
-                RulesCard(exercise: e, plan: plan)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
-        .hisseBackground(e.primary)
-        .navigationTitle("Ton programme")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Refaire le test") { model.path.append(.max(e.id)) }
+        .tabRoot("Accueil", store)
+    }
+}
+
+/// Suivis: level, max, goal, sessions done, reps chart and road to the final goal.
+struct StatsView: View {
+    let store: ExerciseStore
+
+    var body: some View {
+        let e = store.exercise, program = store.displayProgram, plan = store.plan, a = store.availability
+        ScrollView {
+            VStack(spacing: 10) {
+                StatsGrid(exercise: e, program: program, count: plan.count)
+                RepsChart(exercise: e, sessions: SessionView.build(e, program, plan, a), defaultIndex: a.nextIndex)
+                GoalProgress(exercise: e, max: program.max)
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
         }
-        .toolbarTitleDisplayMode(.large)
-        .navigationSubtitle(e.name)
+        .tabRoot("Suivis", store)
+    }
+}
+
+struct CalendarView: View {
+    let store: ExerciseStore
+
+    var body: some View {
+        ScrollView {
+            TrackingCalendar(program: store.displayProgram, availability: store.availability)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+        }
+        .tabRoot("Calendrier", store)
+    }
+}
+
+/// Next session to do: resume it if a workout is in progress, else start it; or the test once the cycle is done.
+private struct CurrentSessionCard: View {
+    @Environment(AppModel.self) private var model
+    let store: ExerciseStore
+
+    var body: some View {
+        let e = store.exercise, a = store.availability
+        if a.cycleDone {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Cycle terminé", systemImage: "flag.checkered").font(.display(.headline)).foregroundStyle(.tint)
+                Text("Toutes les séances sont faites. Repasse le test pour lancer le cycle suivant.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                PrimaryButton(title: "Passer le test", systemImage: "flag.checkered") { model.push(.max(e.id)) }
+                    .controlSize(.large)
+            }
+            .card()
+        } else {
+            let n = a.nextIndex + 1, session = store.plan[a.nextIndex]
+            let reps = store.isDemo ? [] : store.progress.reps
+            let doneSets = reps.compactMap { $0 }.count
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
+                    Text("Séance \(n)").font(.display(.title3))
+                    StatusBadge(status: a.resting ? .resting : .available)
+                    Spacer()
+                    NavigationLink("Détails", value: Route.session(e.id, n)).font(.footnote.weight(.semibold))
+                }
+                Text(doneSets > 0 ? "\(doneSets) / \(session.sets.count) séries faites"
+                     : "\(a.text.capitalizedFirst) · \(estimateDuration(session))")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                HStack(spacing: 4) {
+                    ForEach(session.sets.indices, id: \.self) { j in
+                        let done = j < reps.count && reps[j] != nil
+                        Text(formatTarget(session.sets[j], j, session.sets.count))
+                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(done ? Theme.onPrimary : .white)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(done ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.surface2), in: .rect(cornerRadius: 10))
+                    }
+                }
+                PrimaryButton(title: doneSets > 0 ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
+                    model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
+                }
+                .controlSize(.large)
+                if a.resting {
+                    Text("Ton repos n'est pas terminé : la séance est \(a.longText).").font(.footnote).foregroundStyle(Theme.muted)
+                }
+            }
+            .card()
+        }
     }
 }
 
@@ -96,7 +163,7 @@ private struct StatsGrid: View {
             }
             GridRow {
                 StatCard(label: "Objectif", value: Text("\(exercise.cycleGoal(for: program.max))"), caption: "au prochain test")
-                StatCard(label: "Séances", value: Text("\(done)") + Text("/\(count)").foregroundStyle(Theme.faint)) {
+                StatCard(label: "Séances", value: Text("\(done)\(Text("/\(count)").foregroundStyle(Theme.faint))")) {
                     ProgressRing(value: Double(done) / Double(count), lineWidth: 7).frame(width: 44, height: 44)
                 }
             }
@@ -264,7 +331,8 @@ private struct TrackingCalendar: View {
 
         return VStack(spacing: 14) {
             HStack {
-                Text("Calendrier de suivi").font(.display(.headline))
+                Text(Day.month.string(from: month).capitalizedFirst).font(.display(.headline))
+                    .contentTransition(.numericText())
                 Spacer()
                 GlassEffectContainer(spacing: 6) {
                     HStack(spacing: 6) {
@@ -273,8 +341,6 @@ private struct TrackingCalendar: View {
                     }
                 }
             }
-            Text(Day.month.string(from: month).capitalizedFirst).font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, alignment: .leading).contentTransition(.numericText())
 
             Grid(horizontalSpacing: 0, verticalSpacing: 4) {
                 GridRow {
@@ -337,7 +403,7 @@ private struct CalendarLegend<S: View>: View {
 
 // MARK: - Rules
 
-private struct RulesCard: View {
+struct RulesCard: View {
     let exercise: Exercise, plan: [SessionPlan]
     var body: some View {
         let rules = [

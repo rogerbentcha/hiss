@@ -29,9 +29,10 @@ struct WelcomeView: View {
             .padding(16)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 1 sur 3")
         .navigationBarTitleDisplayMode(.inline)
-        .footerBar { PrimaryButton(title: "Commencer") { model.path.append(.max(e.id)) } }
+        .footerBar { PrimaryButton(title: "Commencer") { model.push(.max(e.id)) } }
     }
 }
 
@@ -95,6 +96,7 @@ struct MaxView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 2 sur 3")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -103,7 +105,7 @@ struct MaxView: View {
         .footerBar {
             PrimaryButton(title: "Continuer") {
                 store.startCycle(max: max)
-                model.path.append(.config(e.id))
+                model.push(.config(e.id))
             }
         }
     }
@@ -203,6 +205,7 @@ struct ConfigView: View {
             .animation(.smooth(duration: 0.22), value: ready)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 3 sur 3")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(!ready)
@@ -214,7 +217,7 @@ struct ConfigView: View {
             }
         }
         .footerBar {
-            if ready { PrimaryButton(title: "Voir mes séances") { model.path = [.sessions(e.id)] } }
+            if ready { PrimaryButton(title: "Voir mes séances") { model.showHome() } }
         }
     }
 }

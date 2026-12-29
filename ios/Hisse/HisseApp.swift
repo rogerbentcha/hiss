@@ -13,121 +13,90 @@ struct HisseApp: App {
     }
 }
 
+/// Liquid Glass tab bar: Accueil, Suivis, Calendrier, Réglages — all for the selected program.
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         @Bindable var model = model
-        NavigationStack(path: $model.path) {
-            HomeView()
-                .navigationDestination(for: Route.self) { route in
-                    Group {
-                        switch route {
-                        case .welcome(let id): WelcomeView(store: model[id])
-                        case .max(let id): MaxView(store: model[id])
-                        case .config(let id): ConfigView(store: model[id])
-                        case .sessions(let id): SessionsView(store: model[id])
-                        case .session(let id, let n): SessionDetailView(store: model[id], number: n)
-                        case .workout(let id): WorkoutView(store: model[id])
-                        }
-                    }
-                    // Outermost, so toolbars and the bottom bar get the exercise color too.
-                    .tint(Exercise[route.exercise].primary)
+        let store = model.store
+        TabView(selection: $model.tab) {
+            Tab("Accueil", systemImage: "house.fill", value: AppTab.home) {
+                NavigationStack(path: $model.homePath) { HomeView(store: store).routes() }
+            }
+            Tab("Suivis", systemImage: "chart.bar.fill", value: AppTab.stats) {
+                NavigationStack { StatsView(store: store) }
+            }
+            Tab("Calendrier", systemImage: "calendar", value: AppTab.calendar) {
+                NavigationStack { CalendarView(store: store) }
+            }
+            Tab("Réglages", systemImage: "gearshape.fill", value: AppTab.settings) {
+                NavigationStack(path: $model.settingsPath) { SettingsView(store: store).routes() }
+            }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tint(store.exercise.primary)
+        .sensoryFeedback(.selection, trigger: model.tab)
+    }
+}
+
+private struct Routes: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.navigationDestination(for: Route.self) { route in
+            Group {
+                switch route {
+                case .welcome(let id): WelcomeView(store: model[id])
+                case .max(let id): MaxView(store: model[id])
+                case .config(let id): ConfigView(store: model[id])
+                case .session(let id, let n): SessionDetailView(store: model[id], number: n)
+                case .workout(let id): WorkoutView(store: model[id])
+                case .rules(let id): RulesView(store: model[id])
+                case .data(let id): DataView(store: model[id])
                 }
+            }
+            .tint(Exercise[route.exercise].primary)
         }
     }
 }
 
-// MARK: - Home
+extension View {
+    func routes() -> some View { modifier(Routes()) }
 
-/// Platform home: pick tractions or pompes (both can run in parallel).
-struct HomeView: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 32) {
-                VStack(spacing: 14) {
-                    HisseMark(symbol: "figure.climbing")
-                    VStack(spacing: 8) {
-                        Text("Bienvenue sur Hisse").font(.display(.title2))
-                        Text("Choisis ton programme. Tu peux suivre les deux en parallèle.")
-                            .font(.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-                    }
-                }
-                .padding(.top, 24)
-
-                GlassEffectContainer(spacing: 10) {
-                    VStack(spacing: 10) {
-                        ForEach(Exercise.all) { ExerciseCard(store: model[$0.id]) }
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 32)
-        }
-        .hisseBackground(Theme.lime)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Text("Hisse").font(.display(.title3, .heavy)).foregroundStyle(Theme.lime).fixedSize()
-            }
-            .sharedBackgroundVisibility(.hidden)
-            #if DEBUG
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu("Dev", systemImage: "ellipsis") {
-                    Button("Effacer les données", systemImage: "arrow.counterclockwise", role: .destructive) {
-                        Exercise.all.forEach { model[$0.id].reset() }
-                    }
-                }
-            }
-            #endif
-        }
+    /// Tab root chrome: title, exercise background and the program switcher.
+    func tabRoot(_ title: String, _ store: ExerciseStore) -> some View {
+        hisseBackground(store.exercise.primary)
+            .navigationTitle(title)
+            .toolbarTitleDisplayMode(.large)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ExerciseMenu() } }
     }
 }
 
-/// Card of one program: goal, pitch and, once started, where you are.
-private struct ExerciseCard: View {
+/// Switch between the two programs (both can run in parallel).
+struct ExerciseMenu: View {
     @Environment(AppModel.self) private var model
-    let store: ExerciseStore
 
     var body: some View {
-        let e = store.exercise
-        Button {
-            model.path.append(store.isDemo ? .welcome(e.id) : .sessions(e.id))
+        Menu {
+            ForEach(Exercise.all) { e in
+                Button { model.exercise = e.id } label: {
+                    Label {
+                        Text(e.name)
+                        Text(model[e.id].statusText)
+                    } icon: { Image(systemName: model.exercise == e.id ? "checkmark" : e.symbol) }
+                }
+            }
         } label: {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(e.name).font(.display(.title3))
-                        Text(e.pitch).font(.footnote).foregroundStyle(Theme.muted)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text("\(e.goal)").font(.display(size: 44)).foregroundStyle(.tint).monospacedDigit()
-                        Text("objectif").font(.caption).foregroundStyle(Theme.muted)
-                    }
-                }
-                Divider().overlay(Theme.surface2)
-                HStack {
-                    Text(status).font(.footnote.weight(.medium)).foregroundStyle(Theme.subtle)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.body.weight(.bold)).foregroundStyle(Theme.onPrimary)
-                        .frame(width: 36, height: 36).background(.tint, in: .circle)
-                }
+            HStack(spacing: 6) {
+                Image(systemName: model.store.exercise.symbol).foregroundStyle(.tint)
+                Text(model.store.exercise.name).font(.subheadline.weight(.semibold))
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Theme.muted)
             }
-            .padding(20)
-            .contentShape(.rect(cornerRadius: Theme.cardRadius))
+            .padding(.horizontal, 6)
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(.white)
-        .glassEffect(.regular.tint(e.primary.opacity(0.06)).interactive(), in: .rect(cornerRadius: Theme.cardRadius))
-        .tint(e.primary)
-    }
-
-    private var status: String {
-        guard let p = store.program else { return "Commencer" }
-        let count = store.plan.count
-        return "Niveau \(store.exercise.level(for: p.max).label) · \(min(p.done.count, count))/\(count) séances"
+        .accessibilityLabel("Programme \(model.store.exercise.name) : changer d'exercice")
+        .sensoryFeedback(.selection, trigger: model.exercise)
     }
 }
 

@@ -136,25 +136,57 @@ import Observation
     }
 }
 
+enum AppTab: Hashable { case home, stats, calendar, settings }
+
 @Observable final class AppModel {
     let tractions = ExerciseStore(.tractions)
     let pompes = ExerciseStore(.pompes)
-    var path: [Route] = []
+    var tab = AppTab.home
+    var homePath: [Route] = []
+    var settingsPath: [Route] = []
+    /// Program shown in every tab; switching it resets the stacks.
+    var exercise: ExerciseId {
+        didSet {
+            UserDefaults.standard.set(exercise.rawValue, forKey: "hisse:exercise")
+            homePath = []
+            settingsPath = []
+        }
+    }
+
+    init() {
+        exercise = UserDefaults.standard.string(forKey: "hisse:exercise").flatMap(ExerciseId.init) ?? .tractions
+    }
 
     subscript(id: ExerciseId) -> ExerciseStore { id == .tractions ? tractions : pompes }
+    var store: ExerciseStore { self[exercise] }
 
-    /// Back to the dashboard of this exercise (after a workout).
-    func popToSessions(_ id: ExerciseId) {
-        if let i = path.lastIndex(of: .sessions(id)) { path.removeSubrange((i + 1)...) } else { path = [.sessions(id)] }
+    /// Pushes on the stack of the visible tab (only Accueil and Réglages have one).
+    func push(_ route: Route) {
+        if tab == .settings { settingsPath.append(route) } else { tab = .home; homePath.append(route) }
+    }
+
+    /// Back to Accueil, at its root (after onboarding, a test or a workout).
+    func showHome() {
+        tab = .home
+        homePath = []
+        settingsPath = []
     }
 }
 
 enum Route: Hashable {
-    case welcome(ExerciseId), max(ExerciseId), config(ExerciseId), sessions(ExerciseId), session(ExerciseId, Int), workout(ExerciseId)
+    case welcome(ExerciseId), max(ExerciseId), config(ExerciseId), session(ExerciseId, Int), workout(ExerciseId), rules(ExerciseId), data(ExerciseId)
 
     var exercise: ExerciseId {
         switch self {
-        case .welcome(let id), .max(let id), .config(let id), .sessions(let id), .session(let id, _), .workout(let id): id
+        case .welcome(let id), .max(let id), .config(let id), .session(let id, _), .workout(let id), .rules(let id), .data(let id): id
         }
+    }
+}
+
+extension ExerciseStore {
+    /// « Commencer » or « Niveau 04 · 1/6 séances ».
+    var statusText: String {
+        guard let p = program else { return "Commencer" }
+        return "Niveau \(exercise.level(for: p.max).label) · \(min(p.done.count, plan.count))/\(plan.count) séances"
     }
 }

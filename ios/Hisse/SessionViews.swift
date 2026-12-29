@@ -94,7 +94,7 @@ struct SessionDetailView: View {
         case .available, .resting:
             VStack(alignment: .leading, spacing: 10) {
                 PrimaryButton(title: "Commencer la séance", systemImage: "play.fill") {
-                    model.path.append(store.isDemo ? .welcome(e.id) : .workout(e.id))
+                    model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
                 }
                 .controlSize(.large)
                 if status == .resting {
@@ -216,6 +216,7 @@ struct WorkoutView: View {
             .animation(.smooth(duration: 0.22), value: p.current)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Séance \(store.sessionIndex + 1)")
         .navigationBarTitleDisplayMode(.inline)
         .footerBar {
@@ -285,7 +286,7 @@ struct WorkoutView: View {
     private func finish(doneSets: Int) {
         // A session without any validated set is not saved.
         if doneSets > 0 { store.completeSession(reps: store.progress.reps.map { $0 ?? 0 }) }
-        model.popToSessions(store.exercise.id)
+        model.showHome()
     }
 }
 
