@@ -36,9 +36,7 @@ struct RootView: View {
                 }
             }
             Tab("Programmes", systemImage: "list.bullet.rectangle.fill", value: AppTab.programs) {
-                NavigationStack {
-                    Placeholder(title: "Programmes", symbol: "list.bullet.rectangle", text: "Crée un programme : ses exercices et ses jours.")
-                }
+                NavigationStack { ProgramsView().routes() }
             }
             Tab("Exercices", systemImage: "figure.strengthtraining.traditional", value: AppTab.exercises) {
                 NavigationStack { ExercisesView().routes() }
@@ -55,13 +53,14 @@ struct RootView: View {
     }
 }
 
-enum Route: Hashable { case exercise(String) }
+enum Route: Hashable { case exercise(String), program(UUID) }
 
 private struct Routes: ViewModifier {
     func body(content: Content) -> some View {
         content.navigationDestination(for: Route.self) { route in
             switch route {
             case .exercise(let id): if let e = Exercise.find(id) { ExerciseDetailView(exercise: e) }
+            case .program(let id): ProgramEditor(id: id)
             }
         }
     }

@@ -12,6 +12,7 @@
 		24A257456892918FE5BD5E18 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E02E8546BBDA2781175160A /* Model.swift */; };
 		3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13177CB8E90DBED962E779C /* HisseApp.swift */; };
 		9C196267440D0F633EFE87A9 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A19DE154EEB0CD47FA33B7 /* Store.swift */; };
+		B742051BD5E75E324E0952A2 /* ProgramViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */; };
 		B8446B709706D1E9B898B601 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09411FEEA3C5F8148CF7921 /* Theme.swift */; };
 		CA48A4878F66454A1CF576F1 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F152A71A550F3844C5CDB6 /* ModelTests.swift */; };
 /* End PBXBuildFile section */
@@ -35,6 +36,7 @@
 		B13177CB8E90DBED962E779C /* HisseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HisseApp.swift; sourceTree = "<group>"; };
 		CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseViews.swift; sourceTree = "<group>"; };
 		D5A19DE154EEB0CD47FA33B7 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramViews.swift; sourceTree = "<group>"; };
 		F09411FEEA3C5F8148CF7921 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -72,6 +74,7 @@
 				CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */,
 				B13177CB8E90DBED962E779C /* HisseApp.swift */,
 				0E02E8546BBDA2781175160A /* Model.swift */,
+				D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */,
 				D5A19DE154EEB0CD47FA33B7 /* Store.swift */,
 				F09411FEEA3C5F8148CF7921 /* Theme.swift */,
 			);
@@ -170,6 +173,7 @@
 				22FF207B20D9E4F7A6FE78FB /* ExerciseViews.swift in Sources */,
 				3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */,
 				24A257456892918FE5BD5E18 /* Model.swift in Sources */,
+				B742051BD5E75E324E0952A2 /* ProgramViews.swift in Sources */,
 				9C196267440D0F633EFE87A9 /* Store.swift in Sources */,
 				B8446B709706D1E9B898B601 /* Theme.swift in Sources */,
 			);
