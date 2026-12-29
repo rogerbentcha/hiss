@@ -62,6 +62,16 @@ struct HomeView: View {
             .padding(.bottom, 32)
         }
         .tabRoot("Accueil", store)
+        .footerBar {
+            let a = store.availability
+            if a.cycleDone {
+                PrimaryButton(title: "Passer le test", systemImage: "flag.checkered") { model.push(.max(e.id)) }
+            } else {
+                PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
+                    model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
+                }
+            }
+        }
     }
 }
 
@@ -99,41 +109,33 @@ struct CalendarView: View {
 
 /// Next session to do: resume it if a workout is in progress, else start it; or the test once the cycle is done.
 private struct CurrentSessionCard: View {
-    @Environment(AppModel.self) private var model
     let store: ExerciseStore
 
     var body: some View {
         let e = store.exercise, a = store.availability
         if a.cycleDone {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
                 Label("Cycle terminé", systemImage: "flag.checkered").font(.display(.headline)).foregroundStyle(.tint)
                 Text("Toutes les séances sont faites. Repasse le test pour lancer le cycle suivant.")
                     .font(.footnote).foregroundStyle(Theme.muted)
-                PrimaryButton(title: "Passer le test", systemImage: "flag.checkered") { model.push(.max(e.id)) }
-                    .controlSize(.large)
             }
             .card()
         } else {
             let n = a.nextIndex + 1
-            VStack(alignment: .leading, spacing: 14) {
+            // The whole card opens the session; its start button is pinned above the tab bar.
+            NavigationLink(value: Route.session(e.id, n)) {
                 HStack(spacing: 10) {
                     Text("Séance \(n)").font(.display(.title3))
-                    StatusBadge(status: a.resting ? .resting : .available)
+                    // No « Disponible » badge: the start button says it. « En repos » still shows.
+                    if a.resting { StatusBadge(status: .resting) }
                     Spacer()
-                    NavigationLink(value: Route.session(e.id, n)) {
-                        Image(systemName: "chevron.right").font(.subheadline.weight(.medium)).foregroundStyle(Theme.faint)
-                            .frame(width: 44, height: 44, alignment: .trailing) // full tap target
-                            .contentShape(.rect)
-                    }
-                    .accessibilityLabel("Détails de la séance \(n)")
-                    .padding(.vertical, -10) // keep the header row height
+                    Image(systemName: "chevron.right").font(.subheadline.weight(.medium)).foregroundStyle(Theme.faint)
                 }
-                PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
-                    model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
-                }
-                .controlSize(.large)
+                .card()
+                .contentShape(.rect)
             }
-            .card()
+            .buttonStyle(.plain)
+            .accessibilityHint("Détails de la séance")
         }
     }
 }
