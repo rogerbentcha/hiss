@@ -126,7 +126,7 @@ private struct CurrentSessionCard: View {
                             .background(done ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.surface2), in: .rect(cornerRadius: 10))
                     }
                 }
-                PrimaryButton(title: doneSets > 0 ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
+                PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
                     model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
                 }
                 .controlSize(.large)

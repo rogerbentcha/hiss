@@ -93,7 +93,7 @@ struct SessionDetailView: View {
         switch status {
         case .available, .resting:
             VStack(alignment: .leading, spacing: 10) {
-                PrimaryButton(title: "Commencer la séance", systemImage: "play.fill") {
+                PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
                     model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
                 }
                 .controlSize(.large)

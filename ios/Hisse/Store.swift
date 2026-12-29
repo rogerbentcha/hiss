@@ -189,6 +189,9 @@ enum Route: Hashable {
 }
 
 extension ExerciseStore {
+    /// At least one set validated in the next session: the button says « Reprendre ».
+    var workoutInProgress: Bool { !isDemo && progress.reps.contains { $0 != nil } }
+
     /// « Commencer » or « Niveau 04 · 1/6 séances ».
     var statusText: String {
         guard let p = program else { return "Commencer" }
