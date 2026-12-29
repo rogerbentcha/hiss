@@ -55,7 +55,6 @@ struct MaxView: View {
     @Environment(AppModel.self) private var model
     let store: ExerciseStore
     @State private var max: Int
-    @FocusState private var focused: Bool
 
     init(store: ExerciseStore) {
         self.store = store
@@ -72,36 +71,34 @@ struct MaxView: View {
                 }
                 .multilineTextAlignment(.center)
 
-                VStack(spacing: 16) {
+                // Up to the final goal, or further if an earlier test already went past it.
+                let upper = Swift.max(e.goal, store.program?.max ?? 0)
+                VStack(spacing: 12) {
                     Text("Ton max actuel").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted)
-                    GlassEffectContainer(spacing: 10) {
-                        HStack(spacing: 10) {
-                            GlassIconButton(systemImage: "minus", label: "Une \(e.singular) de moins", size: 48) { max = e.clamp(max - 1) }
-                            TextField("Max", value: $max, format: .number)
-                                .keyboardType(.numberPad)
-                                .focused($focused)
-                                .multilineTextAlignment(.center)
-                                .font(.display(size: 60)).monospacedDigit()
-                                .onChange(of: max) { _, v in if e.clamp(v) != v { max = e.clamp(v) } }
-                            GlassIconButton(systemImage: "plus", label: "Une \(e.singular) de plus", prominent: true, size: 48) { max = e.clamp(max + 1) }
-                        }
+                    Text("\(max)").font(.display(size: 60)).monospacedDigit().contentTransition(.numericText())
+                        .accessibilityHidden(true)
+                    Slider(value: Binding(get: { Double(max) }, set: { max = Int($0.rounded()) }),
+                           in: 0...Double(upper), step: 1) {
+                        Text("Ton max actuel")
+                    } minimumValueLabel: {
+                        Text("0").font(.footnote).foregroundStyle(Theme.muted)
+                    } maximumValueLabel: {
+                        Text("\(upper)").font(.footnote).foregroundStyle(Theme.muted)
                     }
+                    .accessibilityValue("\(max) \(e.plural)")
                     .sensoryFeedback(.selection, trigger: max)
-                    Divider().overlay(Theme.surface2)
-                    LevelMeter(exercise: e, max: max)
                 }
+                .frame(maxWidth: .infinity)
                 .card()
+
+                LevelMeter(exercise: e, max: max).card()
             }
             .padding([.horizontal, .bottom], 16)
         }
-        .scrollDismissesKeyboard(.interactively)
         .hisseBackground(e.primary)
         .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 2 sur 3")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .keyboard) { Button("OK") { focused = false } }
-        }
         .footerBar {
             PrimaryButton(title: "Continuer") {
                 store.startCycle(max: max)
