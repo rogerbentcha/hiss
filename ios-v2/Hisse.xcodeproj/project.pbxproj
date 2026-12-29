@@ -35,6 +35,7 @@
 /* Begin PBXFileReference section */
 		0E02E8546BBDA2781175160A /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
 		0EB05077E70ABEAD201E5362 /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
+		451842B74747F3A28D9B43C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		46ADC1651C3D35408E6C04DE /* RestNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestNotification.swift; sourceTree = "<group>"; };
 		56F152A71A550F3844C5CDB6 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		5AC19EA974EC5624DE0BA617 /* Hisse.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hisse.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -84,6 +85,7 @@
 				CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */,
 				B13177CB8E90DBED962E779C /* HisseApp.swift */,
 				CC7B5286A511E3F694CC342C /* HomeView.swift */,
+				451842B74747F3A28D9B43C1 /* Info.plist */,
 				0E02E8546BBDA2781175160A /* Model.swift */,
 				F10B9295EF4CCB8C7DAFCB57 /* OnboardingViews.swift */,
 				D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */,
@@ -225,9 +227,9 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Hisse/Info.plist;
 				INFOPLIST_KEY_CFBundleDevelopmentRegion = fr;
 				INFOPLIST_KEY_CFBundleDisplayName = "Hisse 2";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -391,9 +393,9 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Hisse/Info.plist;
 				INFOPLIST_KEY_CFBundleDevelopmentRegion = fr;
 				INFOPLIST_KEY_CFBundleDisplayName = "Hisse 2";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
