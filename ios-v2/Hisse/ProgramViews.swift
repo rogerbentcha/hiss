@@ -6,23 +6,36 @@ struct ProgramsView: View {
     @State private var created: UUID?
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                ForEach(store.programs) { p in
-                    NavigationLink(value: Route.program(p.id)) { ProgramRow(program: p) }.buttonStyle(.plain)
+        // A List (not a ScrollView) for the swipe-to-delete; rows keep the glass card look.
+        List {
+            ForEach(store.programs) { p in
+                ZStack {
+                    // Hidden link: a visible one would add List's own chevron next to the card's.
+                    NavigationLink(value: Route.program(p.id)) { EmptyView() }.opacity(0)
+                    ProgramRow(program: p)
                 }
-                if store.programs.isEmpty {
-                    ContentUnavailableView {
-                        Label("Aucun programme", systemImage: "list.bullet.rectangle")
-                    } description: {
-                        Text("Un programme regroupe des exercices et les jours où tu les fais.")
-                    } actions: {
-                        Button("Créer un programme", action: create).buttonStyle(.glassProminent).foregroundStyle(Theme.onPrimary)
-                    }
-                    .padding(.top, 80)
+                .accessibilityAddTraits(.isButton)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                .swipeActions(edge: .trailing) {
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { store.delete(p) }
+                        .tint(.red) // else it takes the app's lime
                 }
             }
-            .padding([.horizontal, .bottom], 16)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .overlay {
+            if store.programs.isEmpty {
+                ContentUnavailableView {
+                    Label("Aucun programme", systemImage: "list.bullet.rectangle")
+                } description: {
+                    Text("Un programme regroupe des exercices et les jours où tu les fais.")
+                } actions: {
+                    Button("Créer un programme", action: create).buttonStyle(.glassProminent).foregroundStyle(Theme.onPrimary)
+                }
+            }
         }
         .tabRoot("Programmes")
         .toolbar {
@@ -47,7 +60,9 @@ private struct ProgramRow: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(program.name).font(.display(.headline))
-                Label(formatDays(program.days), systemImage: "calendar").font(.footnote).foregroundStyle(Theme.subtle)
+                // Not a Label: inside a List it gets the wide list-row icon spacing.
+                HStack(spacing: 6) { Image(systemName: "calendar"); Text(formatDays(program.days)) }
+                    .font(.footnote).foregroundStyle(Theme.subtle)
                 Text(program.entries.isEmpty ? "Aucun exercice"
                      : program.entries.compactMap { e in e.exercise.map { "\($0.name) \(e.sets)×\(e.reps)" } }.joined(separator: " · "))
                     .font(.footnote).foregroundStyle(Theme.muted)

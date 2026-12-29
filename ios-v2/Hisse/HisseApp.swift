@@ -33,18 +33,18 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Accueil", systemImage: "house.fill", value: AppTab.home) {
+            Tab(value: AppTab.home) {
                 NavigationStack { HomeView().routes() }
-            }
-            Tab("Programmes", systemImage: "list.bullet.rectangle.fill", value: AppTab.programs) {
+            } label: { tabLabel("Accueil", "house", .home) }
+            Tab(value: AppTab.programs) {
                 NavigationStack { ProgramsView().routes() }
-            }
-            Tab("Exercices", systemImage: "figure.strengthtraining.traditional", value: AppTab.exercises) {
+            } label: { tabLabel("Programmes", "list.bullet.rectangle", .programs) }
+            Tab(value: AppTab.exercises) {
                 NavigationStack { ExercisesView().routes() }
-            }
-            Tab("Réglages", systemImage: "gearshape.fill", value: AppTab.settings) {
+            } label: { tabLabel("Exercices", "dumbbell", .exercises) }
+            Tab(value: AppTab.settings) {
                 NavigationStack { SettingsView().routes() }
-            }
+            } label: { tabLabel("Réglages", "gearshape", .settings) }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(Theme.lime)
@@ -53,6 +53,19 @@ struct RootView: View {
         .fullScreenCover(isPresented: Binding(get: { store.active != nil }, set: { if !$0 { store.cancelWorkout() } })) {
             NavigationStack { WorkoutView() }.tint(Theme.lime)
         }
+    }
+
+    /// Outlined icon, filled on the active tab.
+    private func tabLabel(_ title: String, _ symbol: String, _ value: AppTab) -> some View {
+        Label { Text(title) } icon: { Image(uiImage: flatSymbol(tab == value ? symbol + ".fill" : symbol)) }
+    }
+
+    /// The tab bar swaps every SF Symbol (even as a UIImage) for its .fill variant: drawn into a plain
+    /// template bitmap, the outline stays an outline.
+    private func flatSymbol(_ name: String) -> UIImage {
+        guard let s = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 19, weight: .medium))
+        else { return UIImage() }
+        return UIGraphicsImageRenderer(size: s.size).image { _ in s.draw(at: .zero) }.withRenderingMode(.alwaysTemplate)
     }
 }
 
