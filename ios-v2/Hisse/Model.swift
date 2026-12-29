@@ -37,18 +37,22 @@ enum Muscle: Int, CaseIterable, Identifiable {
 struct Exercise: Identifiable, Hashable {
     let id: String
     let name: String
-    let symbol: String
+    /// Same icon for every exercise.
+    var symbol: String { "dumbbell.fill" }
     let primary: [Muscle]
     let secondary: [Muscle]
     let steps: [String]
     /// The body is the load: logged kg are added on top (0 kg = bodyweight only).
     let bodyweight: Bool
 
-    static let catalog: [Exercise] = [.tractions, .pompes]
+    static let catalog: [Exercise] = [
+        .tractions, .tractionsSupination, .pompes, .dips, .rowingInverse, .squats, .fentes,
+        .developpeCouche, .developpeMilitaire, .rowingBarre, .squatBarre, .souleveDeTerre, .curl,
+    ]
     static func find(_ id: String) -> Exercise? { catalog.first { $0.id == id } }
 
     static let tractions = Exercise(
-        id: "tractions", name: "Tractions", symbol: "figure.climbing",
+        id: "tractions", name: "Tractions",
         primary: [.lats], secondary: [.biceps, .trapezius],
         steps: [
             "Saisis la barre paumes vers l'avant, mains un peu plus écartées que les épaules.",
@@ -59,7 +63,7 @@ struct Exercise: Identifiable, Hashable {
         bodyweight: true)
 
     static let pompes = Exercise(
-        id: "pompes", name: "Pompes", symbol: "figure.core.training",
+        id: "pompes", name: "Pompes",
         primary: [.chest], secondary: [.shoulders, .triceps],
         steps: [
             "Mains au sol, un peu plus écartées que les épaules, bras tendus.",
@@ -68,6 +72,141 @@ struct Exercise: Identifiable, Hashable {
             "Pousse pour revenir bras tendus. Expire en montant.",
         ],
         bodyweight: true)
+
+    // free-exercise-db ids in comments; its « middle back » and « traps » map to .trapezius,
+    // « forearms » and « lower back » have no drawing and are left out.
+
+    // Chin-Up
+    static let tractionsSupination = Exercise(
+        id: "tractions-supination", name: "Tractions supination",
+        primary: [.lats], secondary: [.biceps, .trapezius],
+        steps: [
+            "Saisis la barre paumes vers toi, mains un peu moins écartées que les épaules.",
+            "Pars bras tendus, buste droit, poitrine sortie.",
+            "Tire jusqu'à amener la tête au niveau de la barre, coudes près du corps. Expire en montant.",
+            "Marque une seconde en haut, puis redescends lentement bras tendus. Inspire en descendant.",
+        ],
+        bodyweight: true)
+
+    // Dips_-_Triceps_Version
+    static let dips = Exercise(
+        id: "dips", name: "Dips",
+        primary: [.triceps], secondary: [.chest, .shoulders],
+        steps: [
+            "En appui sur les barres parallèles, bras presque tendus.",
+            "Garde le buste droit et les coudes près du corps.",
+            "Descends lentement jusqu'à former un angle de 90° au coude. Inspire en descendant.",
+            "Pousse avec les triceps pour revenir en haut. Expire en montant.",
+        ],
+        bodyweight: true)
+
+    // Inverted_Row
+    static let rowingInverse = Exercise(
+        id: "rowing-inverse", name: "Rowing inversé",
+        primary: [.trapezius], secondary: [.lats],
+        steps: [
+            "Place une barre à hauteur de taille, saisis-la mains plus écartées que les épaules.",
+            "Suspends-toi dessous, corps droit, talons au sol, bras tendus.",
+            "Tire la poitrine vers la barre en serrant les omoplates. Expire en montant.",
+            "Marque une pause en haut, puis redescends bras tendus. Inspire en descendant.",
+        ],
+        bodyweight: true)
+
+    // Bodyweight_Squat
+    static let squats = Exercise(
+        id: "squats", name: "Squats",
+        primary: [.quads], secondary: [.glutes, .hamstrings],
+        steps: [
+            "Debout, pieds écartés à la largeur des épaules, mains derrière la tête.",
+            "Plie genoux et hanches en reculant les fesses. Inspire en descendant.",
+            "Descends aussi bas que possible, tête et poitrine hautes, genoux poussés vers l'extérieur.",
+            "Remonte jusqu'à la position de départ. Expire en montant.",
+        ],
+        bodyweight: true)
+
+    // Bodyweight_Walking_Lunge
+    static let fentes = Exercise(
+        id: "fentes", name: "Fentes",
+        primary: [.quads], secondary: [.calves, .glutes, .hamstrings],
+        steps: [
+            "Debout, pieds écartés à la largeur des épaules, mains sur les hanches.",
+            "Fais un grand pas en avant et descends jusqu'à ce que le genou arrière frôle le sol. Buste droit, genou avant au-dessus du pied.",
+            "Pousse sur le talon avant pour remonter.",
+            "Ramène le pied arrière vers l'avant et enchaîne sur l'autre jambe.",
+        ],
+        bodyweight: true)
+
+    // Barbell_Bench_Press_-_Medium_Grip
+    static let developpeCouche = Exercise(
+        id: "developpe-couche", name: "Développé couché",
+        primary: [.chest], secondary: [.shoulders, .triceps],
+        steps: [
+            "Allongé sur un banc plat, saisis la barre mains moyennement écartées et sors-la du support, bras tendus.",
+            "Descends lentement la barre jusqu'au milieu de la poitrine. Inspire en descendant.",
+            "Après une courte pause, pousse la barre jusqu'à bras tendus. Expire en montant.",
+            "Descends environ deux fois plus lentement que tu ne montes. Repose la barre sur le support à la fin.",
+        ],
+        bodyweight: false)
+
+    // Standing_Military_Press
+    static let developpeMilitaire = Exercise(
+        id: "developpe-militaire", name: "Développé militaire",
+        primary: [.shoulders], secondary: [.triceps],
+        steps: [
+            "Prends la barre au support à hauteur de poitrine, paumes vers l'avant, mains plus écartées que les épaules.",
+            "Pose-la sur les clavicules, recule d'un pas, pieds à la largeur des épaules.",
+            "Pousse la barre au-dessus de la tête jusqu'à bras tendus. Expire en montant.",
+            "Redescends lentement jusqu'aux clavicules. Inspire en descendant.",
+        ],
+        bodyweight: false)
+
+    // Bent_Over_Barbell_Row
+    static let rowingBarre = Exercise(
+        id: "rowing-barre", name: "Rowing barre",
+        primary: [.trapezius], secondary: [.biceps, .lats, .shoulders],
+        steps: [
+            "Barre en main paumes vers le bas, genoux légèrement fléchis, penche le buste presque parallèle au sol, dos droit, tête haute.",
+            "Laisse pendre la barre bras tendus devant toi.",
+            "Tire la barre vers toi, coudes près du corps, et serre le dos en haut. Expire en montant.",
+            "Redescends lentement bras tendus. Inspire en descendant.",
+        ],
+        bodyweight: false)
+
+    // Barbell_Full_Squat
+    static let squatBarre = Exercise(
+        id: "squat-barre", name: "Squat barre",
+        primary: [.quads], secondary: [.calves, .glutes, .hamstrings],
+        steps: [
+            "Barre sur le support un peu sous les épaules : passe dessous et pose-la sur le haut du dos.",
+            "Sors-la du support, recule, pieds à la largeur des épaules, pointes légèrement ouvertes, dos droit, tête haute.",
+            "Plie genoux et hanches jusqu'à ce que les cuisses touchent les mollets. Inspire en descendant.",
+            "Pousse le sol avec les talons pour remonter. Expire en montant.",
+        ],
+        bodyweight: false)
+
+    // Barbell_Deadlift
+    static let souleveDeTerre = Exercise(
+        id: "souleve-de-terre", name: "Soulevé de terre",
+        primary: [.glutes, .hamstrings, .quads], secondary: [.calves, .lats, .trapezius],
+        steps: [
+            "Debout face à la barre chargée.",
+            "Dos le plus droit possible, plie les genoux, penche-toi et saisis la barre paumes vers toi, mains à la largeur des épaules.",
+            "Pousse sur les jambes en redressant le buste. Expire en montant. En haut, poitrine sortie, omoplates serrées.",
+            "Redescends en pliant les genoux et en penchant le buste, dos droit, jusqu'à poser la barre au sol.",
+        ],
+        bodyweight: false)
+
+    // Dumbbell_Bicep_Curl
+    static let curl = Exercise(
+        id: "curl", name: "Curl haltères",
+        primary: [.biceps], secondary: [],
+        steps: [
+            "Debout, un haltère dans chaque main, bras tendus, coudes près du corps, paumes vers l'avant.",
+            "Sans bouger le haut des bras, monte les haltères jusqu'aux épaules. Expire en montant.",
+            "Marque une courte pause en serrant les biceps.",
+            "Redescends lentement. Inspire en descendant.",
+        ],
+        bodyweight: false)
 }
 
 // MARK: - Programs

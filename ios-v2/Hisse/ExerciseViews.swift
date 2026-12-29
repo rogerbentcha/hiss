@@ -37,6 +37,8 @@ struct ExerciseDetailView: View {
         let e = exercise
         ScrollView {
             VStack(spacing: 24) {
+                GlassSection(footer: "Photos : free-exercise-db (domaine public).") { DemoView(id: e.id) }
+
                 ExerciseProgress(exercise: e)
 
                 GlassSection("Muscles travaillés", footer: "Illustrations : wger, d'après Wikimedia Commons (CC BY-SA).") {
@@ -206,5 +208,27 @@ private extension View {
             self
             Text(text).font(.footnote).foregroundStyle(Theme.muted).padding(.horizontal, 16)
         }
+    }
+}
+
+/// Start and end photos shown in turn, like a GIF. Stops on the current photo with Reduce Motion.
+private struct DemoView: View {
+    let id: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1, paused: reduceMotion)) { t in
+            let frame = Int(t.date.timeIntervalSinceReferenceDate) % 2
+            ZStack {
+                ForEach(0..<2) { n in
+                    Image("demo-\(id)-\(n)").resizable().scaledToFit().opacity(frame == n ? 1 : 0)
+                }
+            }
+            .animation(.easeInOut(duration: 0.16), value: frame)
+        }
+        .clipShape(.rect(cornerRadius: 12))
+        .accessibilityElement()
+        .accessibilityLabel("Démonstration en photos : position de départ, puis d'arrivée")
+        .accessibilityAddTraits(.isImage)
     }
 }

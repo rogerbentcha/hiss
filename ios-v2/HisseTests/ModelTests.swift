@@ -11,6 +11,13 @@ struct ModelTests {
         #expect(e.estimatedMax([SetLog(reps: 6, kg: 10), SetLog(reps: 3, kg: 20)], bodyWeight: 75)! > 27)
     }
 
+    @Test func catalogIdsAreUnique() {
+        #expect(Set(Exercise.catalog.map(\.id)).count == Exercise.catalog.count)
+        for e in Exercise.catalog {
+            #expect(!e.primary.isEmpty && !e.steps.isEmpty, "\(e.id)")
+        }
+    }
+
     @Test func weekdayStartsOnMonday() {
         let monday = Day.cal.date(from: DateComponents(year: 2026, month: 12, day: 28))!
         #expect(Day.weekday(monday) == 1)
