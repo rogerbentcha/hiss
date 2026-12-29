@@ -40,9 +40,6 @@ struct RootView: View {
             Tab("Suivis", systemImage: "chart.bar.fill", value: AppTab.stats) {
                 NavigationStack { StatsView(store: store) }
             }
-            Tab("Calendrier", systemImage: "calendar", value: AppTab.calendar) {
-                NavigationStack { CalendarView(store: store) }
-            }
             Tab("Réglages", systemImage: "gearshape.fill", value: AppTab.settings) {
                 NavigationStack(path: $model.settingsPath) { SettingsView(store: store).routes() }
             }

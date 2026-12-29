@@ -141,7 +141,7 @@ import Observation
     }
 }
 
-enum AppTab: Hashable { case home, stats, calendar, settings }
+enum AppTab: Hashable { case home, stats, settings }
 
 @Observable final class AppModel {
     let tractions = ExerciseStore(.tractions)
