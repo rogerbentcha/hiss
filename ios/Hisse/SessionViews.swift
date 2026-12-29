@@ -31,9 +31,12 @@ struct SessionDetailView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 10) {
-                    StatusBadge(status: status)
-                    if let sub { Text(sub).font(.subheadline).foregroundStyle(Theme.muted) }
+                // No « Disponible » badge: the pinned start button already says it.
+                if status != .available || sub != nil {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if status != .available { StatusBadge(status: status) }
+                        if let sub { Text(sub).font(.subheadline).foregroundStyle(Theme.muted) }
+                    }
                 }
 
                 Grid(horizontalSpacing: 10, verticalSpacing: 10) {
@@ -77,9 +80,22 @@ struct SessionDetailView: View {
             .animation(.smooth(duration: 0.22), value: number)
         }
         .hisseBackground(e.primary)
-        .navigationTitle("Séance \(number)")
-        .toolbarTitleDisplayMode(.large)
+        .toolbarVisibility(.hidden, for: .tabBar)
+        .footerBar {
+            if status == .available || status == .resting {
+                PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
+                    model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
+                }
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // Title on the left, right after the back chevron (no centered system title).
+            ToolbarItem(placement: .topBarLeading) {
+                Text("Séance \(number)").font(.display(.title2)).fixedSize().contentTransition(.numericText())
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button("Séance précédente", systemImage: "chevron.left") { number -= 1 }.disabled(number <= 1)
                 Button("Séance suivante", systemImage: "chevron.right") { number += 1 }.disabled(number >= sessions.count)
@@ -91,19 +107,13 @@ struct SessionDetailView: View {
     /// Start the session, validate it without tracking, or remind that it is locked.
     @ViewBuilder
     private func cta(status: SessionStatus, availability a: Availability, skipped: Bool) -> some View {
-        let e = store.exercise
         let first = a.nextIndex + 1
         switch status {
         case .available, .resting:
-            VStack(alignment: .leading, spacing: 10) {
-                PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
-                    model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
-                }
-                .controlSize(.large)
-                if !store.isDemo {
-                    markDone(prompt: "Déjà faite ailleurs ?", action: "Marquer comme faite",
-                             confirm: "La séance \(number) sera validée sans enregistrer de répétitions.")
-                }
+            // The start button itself is pinned in the bottom bar.
+            if !store.isDemo {
+                markDone(prompt: "Déjà faite ailleurs ?", action: "Marquer comme faite",
+                         confirm: "La séance \(number) sera validée sans enregistrer de répétitions.")
             }
         case .locked:
             let range = number - first > 1 ? "les séances \(first) à \(number)" : "les séances \(first) et \(number)"
