@@ -22,16 +22,18 @@ struct SessionDetailView: View {
         let skipped = done?.skipped == true
         let reps = skipped ? nil : done?.reps
         let status = a.status(of: index, in: program)
-        let sub = skipped ? "Validée sans suivi : aucune répétition enregistrée."
+        // Nothing when available: the badge already says it.
+        let sub: String? = skipped ? "Validée sans suivi : aucune répétition enregistrée."
             : status == .done ? "Faite le \(Day.long.string(from: Day.parse(done!.date)))."
             : status == .locked ? "Se débloque après la séance \(index)."
-            : "Prochaine séance, \(a.longText)."
+            : status == .resting ? "\(a.longText.capitalizedFirst)."
+            : nil
 
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 10) {
                     StatusBadge(status: status)
-                    Text(sub).font(.subheadline).foregroundStyle(Theme.muted)
+                    if let sub { Text(sub).font(.subheadline).foregroundStyle(Theme.muted) }
                 }
 
                 Grid(horizontalSpacing: 10, verticalSpacing: 10) {
@@ -46,25 +48,26 @@ struct SessionDetailView: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Au programme").font(.display(.headline)).padding(.vertical, 6)
-                    ForEach(Array(plan.enumerated()), id: \.offset) { j, target in
-                        let last = j == plan.count - 1
-                        if j > 0 { Divider().overlay(Theme.surface2) }
-                        HStack(spacing: 14) {
-                            SetDot(number: j + 1, state: reps != nil ? .done : last ? .active : .pending, size: 36)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("\(formatTarget(target, j, plan.count)) \(e.plural)").font(.subheadline.weight(.semibold))
-                                Text(last ? "Dernière série : au maximum" : "Puis \(formatRest(session.rest)) de repos")
-                                    .font(.footnote).foregroundStyle(Theme.muted)
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Au programme").font(.display(.title3)).accessibilityAddTraits(.isHeader)
+                    VStack(spacing: 8) {
+                        ForEach(Array(plan.enumerated()), id: \.offset) { j, target in
+                            let last = j == plan.count - 1
+                            HStack(spacing: 14) {
+                                SetDot(number: j + 1, state: reps != nil ? .done : last ? .active : .pending, size: 36)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(formatTarget(target, j, plan.count)) \(e.plural)").font(.subheadline.weight(.semibold))
+                                    Text(last ? "Dernière série : au maximum" : "Puis \(formatRest(session.rest)) de repos")
+                                        .font(.footnote).foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                if let reps { Text("\(j < reps.count ? reps[j] : 0) faites").font(.footnote.weight(.medium)).foregroundStyle(.tint) }
                             }
-                            Spacer()
-                            if let reps { Text("\(j < reps.count ? reps[j] : 0) faites").font(.footnote.weight(.medium)).foregroundStyle(.tint) }
+                            .card(padding: 14)
+                            .accessibilityElement(children: .combine)
                         }
-                        .padding(.vertical, 12)
                     }
                 }
-                .card(padding: 16)
 
                 cta(status: status, availability: a, skipped: skipped)
             }
