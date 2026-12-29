@@ -172,3 +172,51 @@ private struct GlassStyle: ViewModifier {
         if prominent { content.buttonStyle(.glassProminent).foregroundStyle(Theme.onPrimary) } else { content.buttonStyle(.glass).foregroundStyle(.white) }
     }
 }
+
+// MARK: - Sections
+
+/// Grouped section: optional header and footer around one glass card.
+struct GlassSection<Content: View>: View {
+    var title: String?
+    var footer: String?
+    @ViewBuilder var content: Content
+
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.footer = footer
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let title {
+                Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            VStack(alignment: .leading, spacing: 12) { content }.card(padding: 16)
+            if let footer { Text(footer).font(.footnote).foregroundStyle(Theme.muted).padding(.horizontal, 16) }
+        }
+    }
+}
+
+struct RowDivider: View {
+    var body: some View { Divider().overlay(Theme.surface2) }
+}
+
+/// Icon in a small glass-gray disc, at the start of a row.
+struct RowIcon: View {
+    let symbol: String
+    var size: CGFloat = 32
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: size * 0.5, weight: .medium)).foregroundStyle(.tint)
+            .frame(width: size, height: size).background(Theme.surface2, in: .circle)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Tab root chrome: large inline title on the lime background.
+extension View {
+    func tabRoot(_ title: String) -> some View {
+        hisseBackground().navigationTitle(title).toolbarTitleDisplayMode(.inlineLarge)
+    }
+}

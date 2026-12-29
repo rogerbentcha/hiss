@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		163FCF0FAC88285A93F15C68 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */; };
+		22FF207B20D9E4F7A6FE78FB /* ExerciseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */; };
 		24A257456892918FE5BD5E18 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E02E8546BBDA2781175160A /* Model.swift */; };
 		3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13177CB8E90DBED962E779C /* HisseApp.swift */; };
 		9C196267440D0F633EFE87A9 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A19DE154EEB0CD47FA33B7 /* Store.swift */; };
@@ -32,6 +33,7 @@
 		6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7F9B640949DD31C79A1B8560 /* HisseTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HisseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B13177CB8E90DBED962E779C /* HisseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HisseApp.swift; sourceTree = "<group>"; };
+		CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseViews.swift; sourceTree = "<group>"; };
 		D5A19DE154EEB0CD47FA33B7 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		F09411FEEA3C5F8148CF7921 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -67,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */,
+				CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */,
 				B13177CB8E90DBED962E779C /* HisseApp.swift */,
 				0E02E8546BBDA2781175160A /* Model.swift */,
 				D5A19DE154EEB0CD47FA33B7 /* Store.swift */,
@@ -164,6 +167,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				22FF207B20D9E4F7A6FE78FB /* ExerciseViews.swift in Sources */,
 				3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */,
 				24A257456892918FE5BD5E18 /* Model.swift in Sources */,
 				9C196267440D0F633EFE87A9 /* Store.swift in Sources */,

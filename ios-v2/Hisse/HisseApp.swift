@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct HisseApp: App {
+    @State private var store = AppStore()
+
     init() {
         // Page titles in the brand font (SF Rounded), semibold rather than the system bold.
         func rounded(_ style: UIFont.TextStyle, _ size: CGFloat) -> UIFont {
@@ -15,7 +17,7 @@ struct HisseApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().preferredColorScheme(.dark)
+            RootView().environment(store).preferredColorScheme(.dark)
         }
     }
 }
@@ -39,9 +41,7 @@ struct RootView: View {
                 }
             }
             Tab("Exercices", systemImage: "figure.strengthtraining.traditional", value: AppTab.exercises) {
-                NavigationStack {
-                    Placeholder(title: "Exercices", symbol: "figure.strengthtraining.traditional", text: "Le catalogue des exercices.")
-                }
+                NavigationStack { ExercisesView().routes() }
             }
             Tab("Réglages", systemImage: "gearshape.fill", value: AppTab.settings) {
                 NavigationStack {
@@ -53,6 +53,22 @@ struct RootView: View {
         .tint(Theme.lime)
         .sensoryFeedback(.selection, trigger: tab)
     }
+}
+
+enum Route: Hashable { case exercise(String) }
+
+private struct Routes: ViewModifier {
+    func body(content: Content) -> some View {
+        content.navigationDestination(for: Route.self) { route in
+            switch route {
+            case .exercise(let id): if let e = Exercise.find(id) { ExerciseDetailView(exercise: e) }
+            }
+        }
+    }
+}
+
+extension View {
+    func routes() -> some View { modifier(Routes()) }
 }
 
 /// Empty tab root until its screen is built.
