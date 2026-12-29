@@ -8,6 +8,7 @@ struct SessionDetailView: View {
     let store: ExerciseStore
     @State var number: Int
     @State private var confirming = false
+    @State private var confirmingSwitch = false
 
     init(store: ExerciseStore, number: Int) {
         self.store = store
@@ -111,10 +112,7 @@ struct SessionDetailView: View {
         switch status {
         case .available, .resting:
             // The start button itself is pinned in the bottom bar.
-            if !store.isDemo {
-                markDone(prompt: "Déjà faite ailleurs ?", action: "Marquer comme faite",
-                         confirm: "La séance \(number) sera validée sans enregistrer de répétitions.")
-            }
+            if !store.isDemo { doneElsewhereSwitch(isOn: false) }
         case .locked:
             let range = number - first > 1 ? "les séances \(first) à \(number)" : "les séances \(first) et \(number)"
             VStack(alignment: .leading, spacing: 10) {
@@ -129,12 +127,31 @@ struct SessionDetailView: View {
             }
         case .done:
             // Only the last validated session can be undone, to keep a coherent order.
-            if skipped && !store.isDemo && number == a.nextIndex {
-                HStack(spacing: 8) {
-                    Text("Validée par erreur ?").font(.footnote).foregroundStyle(Theme.muted)
-                    Button("Remettre à faire") { store.undoSkippedSession() }.font(.footnote.weight(.medium))
-                }
+            if skipped && !store.isDemo && number == a.nextIndex { doneElsewhereSwitch(isOn: true) }
+        }
+    }
+
+    /// « Déjà faite ailleurs » switch: on validates this session without reps, off puts it back to do.
+    private func doneElsewhereSwitch(isOn: Bool) -> some View {
+        let doneSets = store.progress.reps.compactMap { $0 }.count
+        return Toggle(isOn: Binding(get: { isOn }, set: { on in
+            if !on { store.undoSkippedSession() }
+            // Turning it on drops a workout in progress: ask first, the sets can't come back.
+            else if store.workoutInProgress { confirmingSwitch = true }
+            else { store.markSessionsDone(count: number) }
+        })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Déjà faite ailleurs").font(.subheadline.weight(.medium))
+                Text("Validée sans enregistrer de répétitions.").font(.footnote).foregroundStyle(Theme.muted)
             }
+        }
+        .card(padding: 14)
+        .sensoryFeedback(.selection, trigger: isOn)
+        .confirmationDialog("Marquer la séance \(number) comme faite ?", isPresented: $confirmingSwitch, titleVisibility: .visible) {
+            Button("Marquer comme faite", role: .destructive) { store.markSessionsDone(count: number) }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("\(doneSets) série\(doneSets > 1 ? "s" : "") déjà validée\(doneSets > 1 ? "s" : "") dans l'appli seront perdue\(doneSets > 1 ? "s" : "").")
         }
     }
 
