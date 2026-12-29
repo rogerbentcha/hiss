@@ -8,22 +8,48 @@
 
 /* Begin PBXBuildFile section */
 		163FCF0FAC88285A93F15C68 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */; };
+		24A257456892918FE5BD5E18 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E02E8546BBDA2781175160A /* Model.swift */; };
 		3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13177CB8E90DBED962E779C /* HisseApp.swift */; };
+		9C196267440D0F633EFE87A9 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A19DE154EEB0CD47FA33B7 /* Store.swift */; };
 		B8446B709706D1E9B898B601 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09411FEEA3C5F8148CF7921 /* Theme.swift */; };
+		CA48A4878F66454A1CF576F1 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F152A71A550F3844C5CDB6 /* ModelTests.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		F9C4309C242FFA36C31A4B88 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B062A75B206B911F9E212DDA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 748514CE4E7502E441FE1FDB;
+			remoteInfo = Hisse;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		0E02E8546BBDA2781175160A /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		56F152A71A550F3844C5CDB6 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		5AC19EA974EC5624DE0BA617 /* Hisse.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hisse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7F9B640949DD31C79A1B8560 /* HisseTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HisseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B13177CB8E90DBED962E779C /* HisseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HisseApp.swift; sourceTree = "<group>"; };
+		D5A19DE154EEB0CD47FA33B7 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		F09411FEEA3C5F8148CF7921 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		113A87A70205F827B2EB6D41 /* HisseTests */ = {
+			isa = PBXGroup;
+			children = (
+				56F152A71A550F3844C5CDB6 /* ModelTests.swift */,
+			);
+			path = HisseTests;
+			sourceTree = "<group>";
+		};
 		25A0DFD9FE70E574FCB24ECA /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				5AC19EA974EC5624DE0BA617 /* Hisse.app */,
+				7F9B640949DD31C79A1B8560 /* HisseTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -32,6 +58,7 @@
 			isa = PBXGroup;
 			children = (
 				9160CD344EB6BF1FED498C1C /* Hisse */,
+				113A87A70205F827B2EB6D41 /* HisseTests */,
 				25A0DFD9FE70E574FCB24ECA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +68,8 @@
 			children = (
 				6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */,
 				B13177CB8E90DBED962E779C /* HisseApp.swift */,
+				0E02E8546BBDA2781175160A /* Model.swift */,
+				D5A19DE154EEB0CD47FA33B7 /* Store.swift */,
 				F09411FEEA3C5F8148CF7921 /* Theme.swift */,
 			);
 			path = Hisse;
@@ -66,6 +95,24 @@
 			productName = Hisse;
 			productReference = 5AC19EA974EC5624DE0BA617 /* Hisse.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F407C17058EC2D171B3D3A4C /* HisseTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF253F28ADEF8361E28BA97E /* Build configuration list for PBXNativeTarget "HisseTests" */;
+			buildPhases = (
+				E7E361667D66BCF3F9DDD1B0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				34832A43C2DF8609A7230BD2 /* PBXTargetDependency */,
+			);
+			name = HisseTests;
+			packageProductDependencies = (
+			);
+			productName = HisseTests;
+			productReference = 7F9B640949DD31C79A1B8560 /* HisseTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -96,6 +143,7 @@
 			projectRoot = "";
 			targets = (
 				748514CE4E7502E441FE1FDB /* Hisse */,
+				F407C17058EC2D171B3D3A4C /* HisseTests */,
 			);
 		};
 /* End PBXProject section */
@@ -117,11 +165,29 @@
 			buildActionMask = 2147483647;
 			files = (
 				3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */,
+				24A257456892918FE5BD5E18 /* Model.swift in Sources */,
+				9C196267440D0F633EFE87A9 /* Store.swift in Sources */,
 				B8446B709706D1E9B898B601 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E7E361667D66BCF3F9DDD1B0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA48A4878F66454A1CF576F1 /* ModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		34832A43C2DF8609A7230BD2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 748514CE4E7502E441FE1FDB /* Hisse */;
+			targetProxy = F9C4309C242FFA36C31A4B88 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		04D0C09492C7C35F38181C83 /* Debug */ = {
@@ -145,6 +211,23 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		273982B0B807D278390387D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hisse.HisseTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hisse.app/Hisse";
+			};
+			name = Release;
 		};
 		2BBE9CC7E7623DE945C656C9 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -295,6 +378,23 @@
 			};
 			name = Release;
 		};
+		C2481045C694452B5CE4C3DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hisse.HisseTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hisse.app/Hisse";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -312,6 +412,15 @@
 			buildConfigurations = (
 				2BBE9CC7E7623DE945C656C9 /* Debug */,
 				436DB739EB053D5A6EC7F8C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FF253F28ADEF8361E28BA97E /* Build configuration list for PBXNativeTarget "HisseTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C2481045C694452B5CE4C3DB /* Debug */,
+				273982B0B807D278390387D2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

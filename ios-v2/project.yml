@@ -28,8 +28,19 @@ targets:
         INFOPLIST_KEY_CFBundleDevelopmentRegion: fr
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+  HisseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HisseTests]
+    dependencies:
+      - target: Hisse
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Hisse:
     build:
       targets:
         Hisse: all
+    test:
+      targets: [HisseTests]
