@@ -1,0 +1,461 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		163FCF0FAC88285A93F15C68 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */; };
+		177EF21B9B078FF80BA2175E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC7B5286A511E3F694CC342C /* HomeView.swift */; };
+		1CBAE5BB8AAD3F7B66F1C7CA /* OnboardingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10B9295EF4CCB8C7DAFCB57 /* OnboardingViews.swift */; };
+		22FF207B20D9E4F7A6FE78FB /* ExerciseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */; };
+		24A257456892918FE5BD5E18 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E02E8546BBDA2781175160A /* Model.swift */; };
+		3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13177CB8E90DBED962E779C /* HisseApp.swift */; };
+		48613BE95C536618FC00834D /* SettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB05077E70ABEAD201E5362 /* SettingsViews.swift */; };
+		9C196267440D0F633EFE87A9 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A19DE154EEB0CD47FA33B7 /* Store.swift */; };
+		B742051BD5E75E324E0952A2 /* ProgramViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */; };
+		B8446B709706D1E9B898B601 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09411FEEA3C5F8148CF7921 /* Theme.swift */; };
+		C0801A248701C7FA4A5405FD /* WorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9915F03FE55900FBA5DA132 /* WorkoutView.swift */; };
+		CA48A4878F66454A1CF576F1 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F152A71A550F3844C5CDB6 /* ModelTests.swift */; };
+		D00E8A64073FB4CBC7A92194 /* RestNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46ADC1651C3D35408E6C04DE /* RestNotification.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F9C4309C242FFA36C31A4B88 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B062A75B206B911F9E212DDA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 748514CE4E7502E441FE1FDB;
+			remoteInfo = Hisse;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0E02E8546BBDA2781175160A /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		0EB05077E70ABEAD201E5362 /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
+		451842B74747F3A28D9B43C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		46ADC1651C3D35408E6C04DE /* RestNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestNotification.swift; sourceTree = "<group>"; };
+		56F152A71A550F3844C5CDB6 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
+		5AC19EA974EC5624DE0BA617 /* Hisse.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hisse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7F9B640949DD31C79A1B8560 /* HisseTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HisseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B13177CB8E90DBED962E779C /* HisseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HisseApp.swift; sourceTree = "<group>"; };
+		CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseViews.swift; sourceTree = "<group>"; };
+		CC7B5286A511E3F694CC342C /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		D5A19DE154EEB0CD47FA33B7 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramViews.swift; sourceTree = "<group>"; };
+		F09411FEEA3C5F8148CF7921 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		F10B9295EF4CCB8C7DAFCB57 /* OnboardingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViews.swift; sourceTree = "<group>"; };
+		F9915F03FE55900FBA5DA132 /* WorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		113A87A70205F827B2EB6D41 /* HisseTests */ = {
+			isa = PBXGroup;
+			children = (
+				56F152A71A550F3844C5CDB6 /* ModelTests.swift */,
+			);
+			path = HisseTests;
+			sourceTree = "<group>";
+		};
+		25A0DFD9FE70E574FCB24ECA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5AC19EA974EC5624DE0BA617 /* Hisse.app */,
+				7F9B640949DD31C79A1B8560 /* HisseTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8A215D8C992A78BD836B6604 = {
+			isa = PBXGroup;
+			children = (
+				9160CD344EB6BF1FED498C1C /* Hisse */,
+				113A87A70205F827B2EB6D41 /* HisseTests */,
+				25A0DFD9FE70E574FCB24ECA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9160CD344EB6BF1FED498C1C /* Hisse */ = {
+			isa = PBXGroup;
+			children = (
+				6631D4A5AE162DC2ED59A6FC /* Assets.xcassets */,
+				CA26FBC4E119EEC63B5D0C19 /* ExerciseViews.swift */,
+				B13177CB8E90DBED962E779C /* HisseApp.swift */,
+				CC7B5286A511E3F694CC342C /* HomeView.swift */,
+				451842B74747F3A28D9B43C1 /* Info.plist */,
+				0E02E8546BBDA2781175160A /* Model.swift */,
+				F10B9295EF4CCB8C7DAFCB57 /* OnboardingViews.swift */,
+				D9828A3276ACFFFEAE6827FA /* ProgramViews.swift */,
+				46ADC1651C3D35408E6C04DE /* RestNotification.swift */,
+				0EB05077E70ABEAD201E5362 /* SettingsViews.swift */,
+				D5A19DE154EEB0CD47FA33B7 /* Store.swift */,
+				F09411FEEA3C5F8148CF7921 /* Theme.swift */,
+				F9915F03FE55900FBA5DA132 /* WorkoutView.swift */,
+			);
+			path = Hisse;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		748514CE4E7502E441FE1FDB /* Hisse */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3C5BA34140A9ABE194A192DC /* Build configuration list for PBXNativeTarget "Hisse" */;
+			buildPhases = (
+				684202168F1B164FDA9C9893 /* Sources */,
+				52CEEC04F3046C45E0762CA3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Hisse;
+			packageProductDependencies = (
+			);
+			productName = Hisse;
+			productReference = 5AC19EA974EC5624DE0BA617 /* Hisse.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F407C17058EC2D171B3D3A4C /* HisseTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF253F28ADEF8361E28BA97E /* Build configuration list for PBXNativeTarget "HisseTests" */;
+			buildPhases = (
+				E7E361667D66BCF3F9DDD1B0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				34832A43C2DF8609A7230BD2 /* PBXTargetDependency */,
+			);
+			name = HisseTests;
+			packageProductDependencies = (
+			);
+			productName = HisseTests;
+			productReference = 7F9B640949DD31C79A1B8560 /* HisseTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B062A75B206B911F9E212DDA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					748514CE4E7502E441FE1FDB = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 98A8E1BDA168697047F49D46 /* Build configuration list for PBXProject "Hisse" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8A215D8C992A78BD836B6604;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 25A0DFD9FE70E574FCB24ECA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				748514CE4E7502E441FE1FDB /* Hisse */,
+				F407C17058EC2D171B3D3A4C /* HisseTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		52CEEC04F3046C45E0762CA3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				163FCF0FAC88285A93F15C68 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		684202168F1B164FDA9C9893 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22FF207B20D9E4F7A6FE78FB /* ExerciseViews.swift in Sources */,
+				3C7EA9E2F92CA82C0FD360B8 /* HisseApp.swift in Sources */,
+				177EF21B9B078FF80BA2175E /* HomeView.swift in Sources */,
+				24A257456892918FE5BD5E18 /* Model.swift in Sources */,
+				1CBAE5BB8AAD3F7B66F1C7CA /* OnboardingViews.swift in Sources */,
+				B742051BD5E75E324E0952A2 /* ProgramViews.swift in Sources */,
+				D00E8A64073FB4CBC7A92194 /* RestNotification.swift in Sources */,
+				48613BE95C536618FC00834D /* SettingsViews.swift in Sources */,
+				9C196267440D0F633EFE87A9 /* Store.swift in Sources */,
+				B8446B709706D1E9B898B601 /* Theme.swift in Sources */,
+				C0801A248701C7FA4A5405FD /* WorkoutView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7E361667D66BCF3F9DDD1B0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA48A4878F66454A1CF576F1 /* ModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		34832A43C2DF8609A7230BD2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 748514CE4E7502E441FE1FDB /* Hisse */;
+			targetProxy = F9C4309C242FFA36C31A4B88 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		04D0C09492C7C35F38181C83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Hisse/Info.plist;
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = fr;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hisse 2";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hisse.v2;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		273982B0B807D278390387D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hisse.HisseTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hisse.app/Hisse";
+			};
+			name = Release;
+		};
+		2BBE9CC7E7623DE945C656C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		436DB739EB053D5A6EC7F8C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		62181D1B562D64C59C2902D0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Hisse/Info.plist;
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = fr;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hisse 2";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hisse.v2;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C2481045C694452B5CE4C3DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hisse.HisseTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hisse.app/Hisse";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3C5BA34140A9ABE194A192DC /* Build configuration list for PBXNativeTarget "Hisse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				04D0C09492C7C35F38181C83 /* Debug */,
+				62181D1B562D64C59C2902D0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		98A8E1BDA168697047F49D46 /* Build configuration list for PBXProject "Hisse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2BBE9CC7E7623DE945C656C9 /* Debug */,
+				436DB739EB053D5A6EC7F8C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FF253F28ADEF8361E28BA97E /* Build configuration list for PBXNativeTarget "HisseTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C2481045C694452B5CE4C3DB /* Debug */,
+				273982B0B807D278390387D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B062A75B206B911F9E212DDA /* Project object */;
+}
