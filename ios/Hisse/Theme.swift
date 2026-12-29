@@ -3,9 +3,9 @@ import SwiftUI
 /// Hisse tokens (src/index.css). Dark only; the primary color follows the exercise via `.tint`.
 enum Theme {
     static let background = Color(hex: 0x1C1C1E)
-    static let card = Color(hex: 0x212123)
-    static let surface2 = Color(hex: 0x3A3A3C)
-    static let surface3 = Color(hex: 0x48484A)
+    // Translucent so they sit well on glass (≈ #3A3A3C / #48484A over the page color).
+    static let surface2 = Color.white.opacity(0.1)
+    static let surface3 = Color.white.opacity(0.18)
     static let subtle = Color(hex: 0xD1D1D6)
     static let faint = Color(hex: 0x8E8E93)
     static let planned = Color(hex: 0x7C7C80)
@@ -32,15 +32,14 @@ extension Font {
 
 // MARK: - Surfaces
 
-/// Content card: opaque surface with a hairline, like `surface-card`. Glass stays on the control layer.
+/// Content card on Liquid Glass.
 struct CardModifier: ViewModifier {
     var padding: CGFloat = 16
     func body(content: Content) -> some View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: .rect(cornerRadius: Theme.cardRadius))
-            .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06)))
+            .glassEffect(.regular, in: .rect(cornerRadius: Theme.cardRadius))
     }
 }
 
@@ -53,6 +52,9 @@ extension View {
             ZStack(alignment: .top) {
                 Theme.background
                 Ellipse().fill(color.opacity(0.16)).frame(width: 520, height: 360).blur(radius: 90).offset(y: -170)
+                // A second, fainter glow lower down, so cards further down the page also have color to refract.
+                Ellipse().fill(color.opacity(0.07)).frame(width: 420, height: 420).blur(radius: 110)
+                    .frame(maxHeight: .infinity, alignment: .bottom).offset(x: 140, y: -120)
             }
             .ignoresSafeArea()
         }
