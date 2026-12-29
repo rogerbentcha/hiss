@@ -179,11 +179,13 @@ private struct GlassStyle: ViewModifier {
 struct GlassSection<Content: View>: View {
     var title: String?
     var footer: String?
+    var padding: CGFloat
     @ViewBuilder var content: Content
 
-    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+    init(_ title: String? = nil, footer: String? = nil, padding: CGFloat = 16, @ViewBuilder content: () -> Content) {
         self.title = title
         self.footer = footer
+        self.padding = padding
         self.content = content()
     }
 
@@ -193,7 +195,7 @@ struct GlassSection<Content: View>: View {
                 Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
                     .accessibilityAddTraits(.isHeader)
             }
-            VStack(alignment: .leading, spacing: 12) { content }.card(padding: 16)
+            VStack(alignment: .leading, spacing: 12) { content }.card(padding: padding)
             if let footer { Text(footer).font(.footnote).foregroundStyle(Theme.muted).padding(.horizontal, 16) }
         }
     }

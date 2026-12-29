@@ -37,7 +37,7 @@ struct ExerciseDetailView: View {
         let e = exercise
         ScrollView {
             VStack(spacing: 24) {
-                GlassSection(footer: "Photos : free-exercise-db (domaine public).") { DemoView(id: e.id) }
+                GlassSection(footer: "Photos : free-exercise-db (domaine public).", padding: 4) { DemoView(id: e.id) }
 
                 ExerciseProgress(exercise: e)
 
@@ -226,7 +226,8 @@ private struct DemoView: View {
             }
             .animation(.easeInOut(duration: 0.16), value: frame)
         }
-        .clipShape(.rect(cornerRadius: 12))
+        // Concentric with the card.
+        .clipShape(.rect(cornerRadius: Theme.cardRadius - 4))
         .accessibilityElement()
         .accessibilityLabel("Démonstration en photos : position de départ, puis d'arrivée")
         .accessibilityAddTraits(.isImage)
