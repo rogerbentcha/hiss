@@ -10,7 +10,7 @@ struct SettingsView: View {
         let e = store.exercise
         ScrollView {
             VStack(spacing: 24) {
-                GlassSection("Programme", footer: store.statusText) {
+                GlassSection("Programme") {
                     Picker("Programme", selection: $model.exercise) {
                         ForEach(Exercise.all) { Text($0.name).tag($0.id) }
                     }

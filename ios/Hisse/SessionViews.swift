@@ -97,9 +97,6 @@ struct SessionDetailView: View {
                     model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
                 }
                 .controlSize(.large)
-                if status == .resting {
-                    Text("Ton repos n'est pas terminé : la séance est \(a.longText).").font(.footnote).foregroundStyle(Theme.muted)
-                }
                 if !store.isDemo {
                     markDone(prompt: "Déjà faite ailleurs ?", action: "Marquer comme faite",
                              confirm: "La séance \(number) sera validée sans enregistrer de répétitions.")

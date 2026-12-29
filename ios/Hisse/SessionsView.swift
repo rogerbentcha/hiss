@@ -125,9 +125,6 @@ private struct CurrentSessionCard: View {
                     model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
                 }
                 .controlSize(.large)
-                if a.resting {
-                    Text("Ton repos n'est pas terminé : la séance est \(a.longText).").font(.footnote).foregroundStyle(Theme.muted)
-                }
             }
             .card()
         }
