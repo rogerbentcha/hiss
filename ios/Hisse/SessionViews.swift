@@ -59,7 +59,7 @@ struct SessionDetailView: View {
                             HStack(spacing: 14) {
                                 SetDot(number: j + 1, state: reps != nil ? .done : last ? .active : .pending, size: 36)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("\(formatTarget(target, j, plan.count)) \(e.plural)").font(.subheadline.weight(.semibold))
+                                    Text("\(formatTarget(target, j, plan.count)) \(e.plural)").font(.subheadline.weight(.medium))
                                     Text(last ? "Dernière série : au maximum" : "Puis \(formatRest(session.rest)) de repos")
                                         .font(.footnote).foregroundStyle(Theme.muted)
                                 }
@@ -132,7 +132,7 @@ struct SessionDetailView: View {
             if skipped && !store.isDemo && number == a.nextIndex {
                 HStack(spacing: 8) {
                     Text("Validée par erreur ?").font(.footnote).foregroundStyle(Theme.muted)
-                    Button("Remettre à faire") { store.undoSkippedSession() }.font(.footnote.weight(.semibold))
+                    Button("Remettre à faire") { store.undoSkippedSession() }.font(.footnote.weight(.medium))
                 }
             }
         }
@@ -141,7 +141,7 @@ struct SessionDetailView: View {
     private func markDone(prompt: String, action: String, confirm: String) -> some View {
         HStack(spacing: 8) {
             Text(prompt).font(.footnote).foregroundStyle(Theme.muted)
-            Button(action) { confirming = true }.font(.footnote.weight(.semibold))
+            Button(action) { confirming = true }.font(.footnote.weight(.medium))
         }
         .confirmationDialog(action, isPresented: $confirming, titleVisibility: .visible) {
             Button("Confirmer") { store.markSessionsDone(count: number) }
@@ -260,7 +260,7 @@ struct WorkoutView: View {
         let last = p.current == plan.count - 1
         return VStack(spacing: 18) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Série \(p.current + 1) sur \(plan.count)").font(.display(.headline, .semibold))
+                Text("Série \(p.current + 1) sur \(plan.count)").font(.display(.headline, .medium))
                 Spacer()
                 Text(last ? "Dernière série : au maximum" : "Objectif de la série").font(.footnote).foregroundStyle(Theme.muted)
             }
@@ -317,7 +317,7 @@ private struct RestTimerPill: View {
                     GlassIconButton(systemImage: "xmark", label: "Arrêter le repos", size: 60) { store.skipRest() }
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(label).font(.display(.subheadline, .semibold))
+                        Text(label).font(.display(.subheadline, .medium))
                         Text(formatClock(left)).font(.display(size: 44, .light)).monospacedDigit()
                             .contentTransition(.numericText(countsDown: true))
                             .accessibilityAddTraits(.updatesFrequently)
@@ -332,7 +332,7 @@ private struct RestTimerPill: View {
                     Button("+30 s") { store.adjustRest(30, forceRun: true) }
                 }
                 .buttonStyle(.glass)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
             }
         }
         .animation(.smooth(duration: 0.16), value: running)

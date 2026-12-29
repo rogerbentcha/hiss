@@ -30,7 +30,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(16)
+            .padding([.horizontal, .bottom], 16)
         }
         .tabRoot("Réglages", store)
     }
@@ -41,14 +41,14 @@ private struct SettingsRow: View {
     var detail: String?
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(.tint)
+            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(.tint)
                 .frame(width: 32, height: 32).background(Theme.surface2, in: .circle)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body)
                 if let detail { Text(detail).font(.footnote).foregroundStyle(Theme.muted) }
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.faint)
+            Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Theme.faint)
         }
         .frame(minHeight: 44)
         .contentShape(.rect)
@@ -59,7 +59,7 @@ struct RulesView: View {
     let store: ExerciseStore
     var body: some View {
         ScrollView {
-            RulesCard(exercise: store.exercise, plan: store.plan).padding(16)
+            RulesCard(exercise: store.exercise, plan: store.plan).padding([.horizontal, .bottom], 16)
         }
         .hisseBackground(store.exercise.primary)
         .navigationTitle("Règles")
@@ -110,7 +110,7 @@ struct DataView: View {
                         .disabled(store.isDemo && store.state.history.isEmpty)
                 }
             }
-            .padding(16)
+            .padding([.horizontal, .bottom], 16)
         }
         .hisseBackground(e.primary)
         .navigationTitle("Données")
@@ -141,7 +141,7 @@ private struct GlassSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
+                Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
                     .accessibilityAddTraits(.isHeader)
             }
             VStack(alignment: .leading, spacing: 12) { content }.card(padding: 16)

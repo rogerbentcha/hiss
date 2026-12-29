@@ -26,7 +26,7 @@ struct WelcomeView: View {
                 }
                 .card()
             }
-            .padding(16)
+            .padding([.horizontal, .bottom], 16)
         }
         .hisseBackground(e.primary)
         .toolbarVisibility(.hidden, for: .tabBar)
@@ -42,7 +42,7 @@ private struct FeatureRow: View {
         HStack(spacing: 14) {
             Image(systemName: symbol).font(.title2).foregroundStyle(.tint).frame(width: 36)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.display(.callout, .semibold))
+                Text(title).font(.display(.callout, .medium))
                 Text(text).font(.footnote).foregroundStyle(Theme.muted)
             }
         }
@@ -92,7 +92,7 @@ struct MaxView: View {
                 }
                 .card()
             }
-            .padding(16)
+            .padding([.horizontal, .bottom], 16)
         }
         .scrollDismissesKeyboard(.interactively)
         .hisseBackground(e.primary)
@@ -119,7 +119,7 @@ private struct LevelMeter: View {
         let level = exercise.level(for: max)
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Niveau \(level.label)").font(.subheadline.weight(.semibold))
+                Text("Niveau \(level.label)").font(.subheadline.weight(.medium))
                 Spacer()
                 Text("\(level.range) \(exercise.plural)").font(.footnote).foregroundStyle(Theme.muted)
             }
@@ -201,7 +201,7 @@ struct ConfigView: View {
                 }
                 .card()
             }
-            .padding(16)
+            .padding([.horizontal, .bottom], 16)
             .animation(.smooth(duration: 0.22), value: ready)
         }
         .hisseBackground(e.primary)

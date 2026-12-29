@@ -5,7 +5,17 @@ import UserNotifications
 struct HisseApp: App {
     @State private var model = AppModel()
 
-    init() { UNUserNotificationCenter.current().delegate = RestNotification.delegate }
+    init() {
+        UNUserNotificationCenter.current().delegate = RestNotification.delegate
+        // Page titles in the brand font (SF Rounded), semibold rather than the system bold.
+        func rounded(_ style: UIFont.TextStyle, _ size: CGFloat) -> UIFont {
+            let base = UIFont.systemFont(ofSize: size, weight: .semibold)
+            let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base
+            return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
+        }
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: rounded(.largeTitle, 34)]
+        UINavigationBar.appearance().titleTextAttributes = [.font: rounded(.headline, 17)]
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -94,7 +104,7 @@ struct ExerciseMenu: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: model.store.exercise.symbol).foregroundStyle(.tint)
-                Text(model.store.exercise.name).font(.subheadline.weight(.semibold))
+                Text(model.store.exercise.name).font(.subheadline.weight(.medium))
                 Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 6)

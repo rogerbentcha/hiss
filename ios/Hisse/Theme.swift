@@ -26,8 +26,8 @@ extension Color {
 
 extension Font {
     /// Nunito in the web app; SF Rounded is the native match.
-    static func display(_ style: Font.TextStyle, _ weight: Font.Weight = .bold) -> Font { .system(style, design: .rounded, weight: weight) }
-    static func display(size: CGFloat, _ weight: Font.Weight = .bold) -> Font { .system(size: size, weight: weight, design: .rounded) }
+    static func display(_ style: Font.TextStyle, _ weight: Font.Weight = .semibold) -> Font { .system(style, design: .rounded, weight: weight) }
+    static func display(size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { .system(size: size, weight: weight, design: .rounded) }
 }
 
 // MARK: - Surfaces
@@ -58,6 +58,7 @@ extension View {
             }
             .ignoresSafeArea()
         }
+        .contentMargins(.top, 20, for: .scrollContent) // same breathing room under the bar on every page
         .tint(color)
     }
 
@@ -113,7 +114,7 @@ struct SetDot: View {
     var size: CGFloat = 32
     var body: some View {
         Text("\(number)")
-            .font(.footnote.weight(.semibold)).monospacedDigit()
+            .font(.footnote.weight(.medium)).monospacedDigit()
             .foregroundStyle(state == .done ? Theme.onPrimary : .white)
             .frame(width: size, height: size)
             .background { if state == .done { Circle().fill(.tint) } }
@@ -124,7 +125,7 @@ struct SetDot: View {
 struct StatusBadge: View {
     let status: SessionStatus
     var body: some View {
-        let text = Text(status.label).font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 5)
+        let text = Text(status.label).font(.caption.weight(.medium)).padding(.horizontal, 10).padding(.vertical, 5)
         switch status {
         case .available: text.foregroundStyle(Theme.onPrimary).background(.tint, in: .capsule)
         case .done: text.foregroundStyle(Theme.subtle).background(Theme.surface2, in: .capsule)

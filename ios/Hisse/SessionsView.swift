@@ -20,23 +20,20 @@ struct HomeView: View {
                             Text("Exemple de programme.").font(.footnote).foregroundStyle(Theme.subtle)
                             Spacer()
                             Button("Fais l'onboarding") { model.push(.welcome(e.id)) }
-                                .buttonStyle(.glass).controlSize(.small).font(.footnote.weight(.semibold))
+                                .buttonStyle(.glass).controlSize(.small).font(.footnote.weight(.medium))
                         }
                         .card(padding: 12)
                     }
                     Section2(title: "Séance en cours") { CurrentSessionCard(store: store) }
                 }
-                .padding(.top, 8)
 
                 Section2(title: "Les séances") {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 8) {
                         ForEach(sessions) { s in
-                            if s.index > 0 { Divider().overlay(Theme.surface2) }
-                            NavigationLink(value: Route.session(e.id, s.number)) { SessionRow(session: s) }
+                            NavigationLink(value: Route.session(e.id, s.number)) { SessionRow(session: s).card(padding: 14) }
                                 .buttonStyle(.plain)
                         }
                     }
-                    .card(padding: 14)
                 }
             }
             .padding(.horizontal, 16)
@@ -59,7 +56,6 @@ struct StatsView: View {
                 GoalProgress(exercise: e, max: program.max)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .tabRoot("Suivis", store)
@@ -73,7 +69,6 @@ struct CalendarView: View {
         ScrollView {
             TrackingCalendar(program: store.displayProgram, availability: store.availability)
                 .padding(.horizontal, 16)
-                .padding(.top, 8)
                 .padding(.bottom, 32)
         }
         .tabRoot("Calendrier", store)
@@ -106,7 +101,7 @@ private struct CurrentSessionCard: View {
                     StatusBadge(status: a.resting ? .resting : .available)
                     Spacer()
                     NavigationLink(value: Route.session(e.id, n)) {
-                        Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.faint)
+                        Image(systemName: "chevron.right").font(.subheadline.weight(.medium)).foregroundStyle(Theme.faint)
                             .frame(width: 44, height: 44, alignment: .trailing) // full tap target
                             .contentShape(.rect)
                     }
@@ -120,7 +115,7 @@ private struct CurrentSessionCard: View {
                     ForEach(session.sets.indices, id: \.self) { j in
                         let done = j < reps.count && reps[j] != nil
                         Text(formatTarget(session.sets[j], j, session.sets.count))
-                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .font(.subheadline.weight(.medium)).monospacedDigit()
                             .foregroundStyle(done ? Theme.onPrimary : .white)
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .background(done ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.surface2), in: .rect(cornerRadius: 10))
@@ -258,7 +253,7 @@ private struct LegendRow<S: View>: View {
             swatch.frame(width: 12)
             Text(label).font(.footnote).foregroundStyle(Theme.subtle)
             Spacer()
-            Text("\(value)").font(.footnote.weight(.semibold)).monospacedDigit()
+            Text("\(value)").font(.footnote.weight(.medium)).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }
@@ -282,11 +277,11 @@ private struct SessionRow: View {
             .frame(width: 32)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(session.headline).font(.display(.callout, .semibold))
+                Text(session.headline).font(.display(.callout, .medium))
                 HStack(spacing: 4) {
                     ForEach(Array(session.plan.enumerated()), id: \.offset) { j, target in
                         Text(formatTarget(target, j, session.plan.count))
-                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .font(.subheadline.weight(.medium)).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.7)
                             .foregroundStyle(session.status == .done ? Theme.muted : .white)
                             .frame(maxWidth: .infinity, minHeight: 36)
@@ -295,9 +290,8 @@ private struct SessionRow: View {
                 }
                 if let sub = session.sub { Text(sub).font(.footnote).foregroundStyle(Theme.muted) }
             }
-            Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.faint)
+            Image(systemName: "chevron.right").font(.subheadline.weight(.medium)).foregroundStyle(Theme.faint)
         }
-        .padding(.vertical, 12)
         .contentShape(.rect)
     }
 }
@@ -373,7 +367,7 @@ private struct TrackingCalendar: View {
         var isDone: Bool { if case .done = mark { true } else { false } }
         return VStack(spacing: 3) {
             Text("\(Day.cal.component(.day, from: date))")
-                .font(.footnote.weight(isToday ? .bold : .medium)).monospacedDigit()
+                .font(.footnote.weight(isToday ? .semibold : .regular)).monospacedDigit()
                 .foregroundStyle(isDone ? Theme.onPrimary : inMonth ? .white : Theme.faint)
                 .frame(width: 34, height: 34)
                 .background { if isDone { Circle().fill(.tint) } }
@@ -415,10 +409,10 @@ struct RulesCard: View {
             Text("Les règles").font(.display(.headline)).accessibilityAddTraits(.isHeader)
             ForEach(rules, id: \.1) { symbol, title, text in
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(.tint)
+                    Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(.tint)
                         .frame(width: 40, height: 40).background(Theme.surface2, in: .circle)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(title).font(.display(.subheadline, .semibold))
+                        Text(title).font(.display(.subheadline, .medium))
                         Text(text).font(.footnote).foregroundStyle(Theme.muted)
                     }
                 }
