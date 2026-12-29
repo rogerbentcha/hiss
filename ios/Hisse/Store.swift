@@ -170,15 +170,6 @@ enum AppTab: Hashable { case home, stats, calendar, settings }
         if tab == .settings { settingsPath.append(route) } else { tab = .home; homePath.append(route) }
     }
 
-    /// Tab bar hidden on focused pages: onboarding, test, session detail and workout.
-    var showsTabBar: Bool {
-        let path = tab == .home ? homePath : tab == .settings ? settingsPath : []
-        switch path.last {
-        case nil, .rules, .data: return true
-        default: return false
-        }
-    }
-
     /// Back to Accueil, at its root (after onboarding, a test or a workout).
     func showHome() {
         tab = .home

@@ -29,6 +29,7 @@ struct WelcomeView: View {
             .padding([.horizontal, .bottom], 16)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 1 sur 3")
         .navigationBarTitleDisplayMode(.inline)
         .footerBar { PrimaryButton(title: "Commencer") { model.push(.max(e.id)) } }
@@ -95,6 +96,7 @@ struct MaxView: View {
             .padding([.horizontal, .bottom], 16)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 2 sur 3")
         .navigationBarTitleDisplayMode(.inline)
         .footerBar {
@@ -200,6 +202,7 @@ struct ConfigView: View {
             .animation(.smooth(duration: 0.22), value: ready)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Étape 3 sur 3")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(!ready)

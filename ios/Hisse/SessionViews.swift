@@ -81,6 +81,7 @@ struct SessionDetailView: View {
             .animation(.smooth(duration: 0.22), value: number)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .footerBar {
             if status == .available || status == .resting {
                 PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
@@ -246,6 +247,7 @@ struct WorkoutView: View {
             .animation(.smooth(duration: 0.22), value: p.current)
         }
         .hisseBackground(e.primary)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("Séance \(store.sessionIndex + 1)")
         .navigationBarTitleDisplayMode(.inline)
         .footerBar {

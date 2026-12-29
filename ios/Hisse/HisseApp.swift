@@ -33,27 +33,21 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         let store = model.store
-        // TabView keeps each tab's stack and scroll alive; its system bar is replaced by HisseTabBar.
         TabView(selection: $model.tab) {
             Tab("Accueil", systemImage: "house.fill", value: AppTab.home) {
-                NavigationStack(path: $model.homePath) { HomeView(store: store).routes() }.toolbarVisibility(.hidden, for: .tabBar)
+                NavigationStack(path: $model.homePath) { HomeView(store: store).routes() }
             }
             Tab("Suivis", systemImage: "chart.bar.fill", value: AppTab.stats) {
-                NavigationStack { StatsView(store: store) }.toolbarVisibility(.hidden, for: .tabBar)
+                NavigationStack { StatsView(store: store) }
             }
             Tab("Calendrier", systemImage: "calendar", value: AppTab.calendar) {
-                NavigationStack { CalendarView(store: store) }.toolbarVisibility(.hidden, for: .tabBar)
+                NavigationStack { CalendarView(store: store) }
             }
             Tab("Réglages", systemImage: "gearshape.fill", value: AppTab.settings) {
-                NavigationStack(path: $model.settingsPath) { SettingsView(store: store).routes() }.toolbarVisibility(.hidden, for: .tabBar)
+                NavigationStack(path: $model.settingsPath) { SettingsView(store: store).routes() }
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            if model.showsTabBar {
-                HisseTabBar(selection: $model.tab).transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(.smooth(duration: 0.22), value: model.showsTabBar)
+        .tabBarMinimizeBehavior(.onScrollDown)
         .tint(store.exercise.primary)
         .sensoryFeedback(.selection, trigger: model.tab)
     }
@@ -90,43 +84,6 @@ extension View {
             // Large title in the header bar, on the left; the program switcher on the right.
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { ExerciseMenu() } }
-    }
-}
-
-/// Hand-made Liquid Glass tab bar: like the system one, with more vertical room.
-struct HisseTabBar: View {
-    @Binding var selection: AppTab
-    @Namespace private var highlight
-    private let tabs: [(AppTab, String, String)] = [
-        (.home, "Accueil", "house.fill"), (.stats, "Suivis", "chart.bar.fill"),
-        (.calendar, "Calendrier", "calendar"), (.settings, "Réglages", "gearshape.fill"),
-    ]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(tabs, id: \.0) { tab, title, symbol in
-                let selected = selection == tab
-                Button { withAnimation(.smooth(duration: 0.22)) { selection = tab } } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).frame(height: 24)
-                        Text(title).font(.caption2.weight(.medium))
-                    }
-                    .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.white))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background {
-                        if selected { Capsule().fill(.white.opacity(0.1)).matchedGeometryEffect(id: "selected", in: highlight) }
-                    }
-                    .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(6)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 4)
     }
 }
 
