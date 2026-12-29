@@ -62,7 +62,7 @@ struct SettingsView: View {
         .confirmationDialog("Effacer toutes les données ?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Tout effacer", role: .destructive) { store.reset() }
         } message: {
-            Text("Les programmes et l'historique seront supprimés. C'est définitif.")
+            Text("Ton profil, tes programmes et ton historique seront supprimés, puis l'accueil de l'app s'ouvrira. C'est définitif.")
         }
     }
 }

@@ -26,12 +26,20 @@ struct HisseApp: App {
 
 enum AppTab: Hashable { case home, programs, exercises, settings }
 
-/// Liquid Glass tab bar: Accueil, Programmes, Exercices, Réglages.
+/// Onboarding until the profile is filled, then the Liquid Glass tab bar: Accueil, Programmes, Exercices, Réglages.
 struct RootView: View {
     @Environment(AppStore.self) private var store
     @State private var tab = AppTab.home
 
     var body: some View {
+        if store.profile == nil {
+            OnboardingView().onDisappear { tab = .home } // after a reset, start again on Accueil
+        } else {
+            tabs
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $tab) {
             Tab(value: AppTab.home) {
                 NavigationStack { HomeView().routes() }

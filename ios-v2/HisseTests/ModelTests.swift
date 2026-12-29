@@ -18,6 +18,21 @@ struct ModelTests {
         }
     }
 
+    @Test func resetClearsProfileForOnboarding() throws {
+        let defaults = try #require(UserDefaults(suiteName: "test-\(UUID())"))
+        let store = AppStore(defaults: defaults)
+        #expect(store.profile == nil) // first launch: onboarding
+        store.profile = Profile(civility: .madame, firstName: "Léa", age: 28, goal: .lose, workoutsPerWeek: 4)
+        store.bodyWeight = 62
+        #expect(AppStore(defaults: defaults).profile?.firstName == "Léa")
+
+        store.reset()
+        let reloaded = AppStore(defaults: defaults)
+        #expect(reloaded.profile == nil)
+        #expect(reloaded.bodyWeight == 75)
+        #expect(reloaded.logs.isEmpty)
+    }
+
     @Test func weekdayStartsOnMonday() {
         let monday = Day.cal.date(from: DateComponents(year: 2026, month: 12, day: 28))!
         #expect(Day.weekday(monday) == 1)

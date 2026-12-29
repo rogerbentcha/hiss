@@ -7,6 +7,8 @@ import Observation
     var activeProgramId: UUID? { didSet { save(activeProgramId, "activeProgram") } }
     private(set) var logs: [SessionLog] { didSet { save(logs, "logs") } }
     var bodyWeight: Double { didSet { defaults.set(bodyWeight, forKey: "bodyWeight") } }
+    /// Nil until the onboarding is done (and again after a reset).
+    var profile: Profile? { didSet { save(profile, "profile") } }
     /// The workout in progress, if any.
     private(set) var active: ActiveWorkout? {
         didSet {
@@ -24,6 +26,7 @@ import Observation
         activeProgramId = Self.load(defaults, "activeProgram")
         logs = Self.load(defaults, "logs") ?? []
         bodyWeight = defaults.object(forKey: "bodyWeight") as? Double ?? 75
+        profile = Self.load(defaults, "profile")
         active = Self.load(defaults, "active")
     }
 
@@ -58,6 +61,8 @@ import Observation
         activeProgramId = nil
         logs = []
         active = nil
+        bodyWeight = 75
+        profile = nil // back to the onboarding
     }
 
     // MARK: Workout

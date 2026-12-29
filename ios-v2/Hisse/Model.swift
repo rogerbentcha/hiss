@@ -252,6 +252,31 @@ struct Program: Codable, Hashable, Identifiable {
     ])
 }
 
+// MARK: - Profile
+
+/// Answers from the onboarding. Body weight lives in `AppStore.bodyWeight` (also used by the estimated max).
+struct Profile: Codable, Hashable {
+    enum Civility: String, Codable, CaseIterable { case madame, monsieur, unspecified }
+    enum Goal: String, Codable, CaseIterable { case gain, lose }
+
+    var civility = Civility.unspecified
+    var firstName = ""
+    var age = 30
+    var goal = Goal.gain
+    var workoutsPerWeek = 3
+}
+
+extension Profile.Civility {
+    var label: String {
+        switch self { case .madame: "Madame"; case .monsieur: "Monsieur"; case .unspecified: "Ne pas préciser" }
+    }
+}
+
+extension Profile.Goal {
+    var label: String { self == .gain ? "Prendre du poids" : "Perdre du poids" }
+    var symbol: String { self == .gain ? "arrow.up.right" : "arrow.down.right" }
+}
+
 // MARK: - History
 
 struct SetLog: Codable, Hashable {
