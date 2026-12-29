@@ -34,8 +34,7 @@ private struct WelcomeStep: View {
         ScrollView {
             VStack(spacing: 32) {
                 VStack(spacing: 14) {
-                    Image(systemName: "figure.strengthtraining.traditional")
-                        .font(.system(size: 56, weight: .medium)).foregroundStyle(.tint)
+                    Image("Logo").resizable().scaledToFit().frame(width: 68, height: 68).foregroundStyle(.tint)
                         .frame(width: 128, height: 128)
                         .glassEffect(.regular, in: .circle)
                         .accessibilityHidden(true)

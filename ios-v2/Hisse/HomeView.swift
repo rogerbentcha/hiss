@@ -137,7 +137,7 @@ private struct WeekHeader: View {
 
         VStack(spacing: 18) {
             HStack(spacing: 14) {
-                Label("Hisse", systemImage: "figure.strengthtraining.traditional")
+                Label { Text("Hisse") } icon: { Image("Logo").resizable().scaledToFit().frame(width: 26, height: 26) }
                     .font(.display(.title3, .bold)).labelStyle(.titleAndIcon)
                 Spacer()
                 Label { Text("\(doneDays.count) cette semaine") } icon: {
