@@ -131,7 +131,7 @@ struct SessionDetailView: View {
         }
     }
 
-    /// « Déjà faite ailleurs » switch: on validates this session without reps, off puts it back to do.
+    /// « Considérée comme faite » switch: on validates this session without reps, off puts it back to do.
     private func doneElsewhereSwitch(isOn: Bool) -> some View {
         let doneSets = store.progress.reps.compactMap { $0 }.count
         return Toggle(isOn: Binding(get: { isOn }, set: { on in
@@ -140,10 +140,7 @@ struct SessionDetailView: View {
             else if store.workoutInProgress { confirmingSwitch = true }
             else { store.markSessionsDone(count: number) }
         })) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Déjà faite ailleurs").font(.subheadline.weight(.medium))
-                Text("Validée sans enregistrer de répétitions.").font(.footnote).foregroundStyle(Theme.muted)
-            }
+            Text("Considérée comme faite").font(.subheadline.weight(.medium))
         }
         .card(padding: 14)
         .sensoryFeedback(.selection, trigger: isOn)
