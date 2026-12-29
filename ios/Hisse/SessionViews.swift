@@ -134,14 +134,21 @@ struct SessionDetailView: View {
     /// « Considérée comme faite » switch: on validates this session without reps, off puts it back to do.
     private func doneElsewhereSwitch(isOn: Bool) -> some View {
         let doneSets = store.progress.reps.compactMap { $0 }.count
-        return Toggle(isOn: Binding(get: { isOn }, set: { on in
-            if !on { store.undoSkippedSession() }
-            // Turning it on drops a workout in progress: ask first, the sets can't come back.
-            else if store.workoutInProgress { confirmingSwitch = true }
-            else { store.markSessionsDone(count: number) }
-        })) {
-            Text("Considérée comme faite").font(.subheadline.weight(.medium))
+        let label = "Considérée comme faite"
+        return HStack {
+            Text(label).font(.subheadline.weight(.medium))
+            Spacer()
+            Toggle(label, isOn: Binding(get: { isOn }, set: { on in
+                if !on { store.undoSkippedSession() }
+                // Turning it on drops a workout in progress: ask first, the sets can't come back.
+                else if store.workoutInProgress { confirmingSwitch = true }
+                else { store.markSessionsDone(count: number) }
+            }))
+            .labelsHidden()
+            // iOS has no smaller switch (controlSize is ignored): scale it, right edge kept in place.
+            .scaleEffect(0.8, anchor: .trailing)
         }
+        .padding(.horizontal, 6) // 20 pt on the sides in all
         .card(padding: 14)
         .sensoryFeedback(.selection, trigger: isOn)
         .confirmationDialog("Marquer la séance \(number) comme faite ?", isPresented: $confirmingSwitch, titleVisibility: .visible) {
