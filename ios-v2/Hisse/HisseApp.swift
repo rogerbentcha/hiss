@@ -43,9 +43,7 @@ struct RootView: View {
                 NavigationStack { ExercisesView().routes() }
             }
             Tab("Réglages", systemImage: "gearshape.fill", value: AppTab.settings) {
-                NavigationStack {
-                    Placeholder(title: "Réglages", symbol: "gearshape", text: "Tes données et les crédits.")
-                }
+                NavigationStack { SettingsView().routes() }
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
@@ -58,7 +56,7 @@ struct RootView: View {
     }
 }
 
-enum Route: Hashable { case exercise(String), program(UUID) }
+enum Route: Hashable { case exercise(String), program(UUID), history }
 
 private struct Routes: ViewModifier {
     func body(content: Content) -> some View {
@@ -66,6 +64,7 @@ private struct Routes: ViewModifier {
             switch route {
             case .exercise(let id): if let e = Exercise.find(id) { ExerciseDetailView(exercise: e) }
             case .program(let id): ProgramEditor(id: id)
+            case .history: HistoryView()
             }
         }
     }
@@ -73,21 +72,4 @@ private struct Routes: ViewModifier {
 
 extension View {
     func routes() -> some View { modifier(Routes()) }
-}
-
-/// Empty tab root until its screen is built.
-private struct Placeholder: View {
-    let title: String, symbol: String, text: String
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: symbol).font(.display(.title2))
-        } description: {
-            Text(text).foregroundStyle(Theme.muted)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .hisseBackground()
-        .navigationTitle(title)
-        .toolbarTitleDisplayMode(.inlineLarge)
-    }
 }

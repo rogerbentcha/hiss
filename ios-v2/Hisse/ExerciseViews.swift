@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 /// Exercices: the fixed catalog.
@@ -126,8 +127,84 @@ private struct MuscleLegend: View {
     }
 }
 
-/// Placeholder until the history step: filled in with the estimated max and recent sessions.
+/// Suivi: estimated max (last session and best), its curve, and the last sessions.
 struct ExerciseProgress: View {
+    @Environment(AppStore.self) private var store
     let exercise: Exercise
-    var body: some View { EmptyView() }
+
+    var body: some View {
+        let e = exercise, bw = store.bodyWeight
+        let history = store.history(of: e.id)
+        let points = history.compactMap { h in e.estimatedMax(h.sets, bodyWeight: bw).map { (date: h.date, kg: $0) } }
+
+        if points.isEmpty {
+            GlassSection("Suivi") {
+                Text("Fais une séance avec cet exercice pour voir ton max estimé et ta progression.")
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Suivi").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).padding(.horizontal, 16)
+                HStack(spacing: 8) {
+                    StatCard(label: "Max estimé", value: Text(formatLoad(points.last!.kg.rounded(), bodyweight: e.bodyweight)),
+                             caption: "sur 1 répétition")
+                    StatCard(label: "Meilleur", value: Text(formatLoad(points.map(\.kg).max()!.rounded(), bodyweight: e.bodyweight)),
+                             caption: "\(points.count) séance\(points.count > 1 ? "s" : "")")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+
+                if points.count > 1 {
+                    Chart(Array(points.enumerated()), id: \.offset) { _, p in
+                        LineMark(x: .value("Date", p.date), y: .value("Max estimé", p.kg)).interpolationMethod(.monotone)
+                        PointMark(x: .value("Date", p.date), y: .value("Max estimé", p.kg))
+                    }
+                    .foregroundStyle(Theme.lime)
+                    .chartYAxis { AxisMarks { AxisGridLine().foregroundStyle(Theme.surface2); AxisValueLabel() } }
+                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Locale(identifier: "fr_FR"))) } }
+                    .frame(height: 160)
+                    .card()
+                    .accessibilityLabel("Courbe du max estimé, de \(formatKg(points.first!.kg.rounded())) à \(formatKg(points.last!.kg.rounded())) kg")
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(history.suffix(5).reversed().enumerated()), id: \.offset) { i, h in
+                        if i > 0 { RowDivider() }
+                        SessionSetsRow(date: h.date, sets: h.sets, bodyweight: e.bodyweight)
+                    }
+                }
+                .card()
+            }
+            .footer("Formule d'Epley : charge × (1 + reps / 30)\(e.bodyweight ? ", ton poids du corps compris (Réglages)" : "").")
+        }
+    }
+}
+
+/// « mar. 29 déc.   7, 6 reps · +5 kg »
+struct SessionSetsRow: View {
+    let date: Date, sets: [SetLog], bodyweight: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(Day.short.string(from: date).capitalizedFirst).font(.subheadline).foregroundStyle(Theme.subtle)
+            Spacer()
+            Text(describeSets(sets, bodyweight: bodyweight)).font(.subheadline).monospacedDigit().multilineTextAlignment(.trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Reps per set, with the load once when it never changed: « 7, 6 reps · +5 kg ».
+func describeSets(_ sets: [SetLog], bodyweight: Bool) -> String {
+    let loads = Set(sets.map(\.kg))
+    if loads.count == 1 { return sets.map { "\($0.reps)" }.joined(separator: ", ") + " reps · " + formatLoad(sets[0].kg, bodyweight: bodyweight) }
+    return sets.map { "\($0.reps) × \(formatLoad($0.kg, bodyweight: bodyweight))" }.joined(separator: ", ")
+}
+
+private extension View {
+    func footer(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            self
+            Text(text).font(.footnote).foregroundStyle(Theme.muted).padding(.horizontal, 16)
+        }
+    }
 }
