@@ -7,10 +7,14 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     let store: ExerciseStore
+    @State private var showAll = false
 
     var body: some View {
-        let e = store.exercise, plan = store.plan
-        let sessions = SessionView.build(e, store.displayProgram, plan, store.availability)
+        let e = store.exercise, plan = store.plan, a = store.availability
+        let sessions = SessionView.build(e, store.displayProgram, plan, a)
+        // Folded: the next session and the two after it (the last three at the end of the cycle).
+        let start = max(0, min(a.nextIndex, sessions.count - 3))
+        let visible = showAll ? sessions : Array(sessions[start..<min(start + 3, sessions.count)])
 
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
@@ -27,11 +31,29 @@ struct HomeView: View {
                     Section2(title: "Séance en cours") { CurrentSessionCard(store: store) }
                 }
 
-                Section2(title: "Les séances") {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Les séances").font(.display(.title3)).accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        if sessions.count > 3 {
+                            Button { withAnimation(.smooth(duration: 0.32)) { showAll.toggle() } } label: {
+                                HStack(spacing: 4) {
+                                    Text(showAll ? "Réduire" : "Tout afficher")
+                                    Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+                                        .rotationEffect(.degrees(showAll ? 180 : 0))
+                                }
+                                .font(.subheadline.weight(.medium))
+                                .frame(minHeight: 44)
+                                .contentShape(.rect)
+                            }
+                            .sensoryFeedback(.selection, trigger: showAll)
+                        }
+                    }
                     VStack(spacing: 8) {
-                        ForEach(sessions) { s in
+                        ForEach(visible) { s in
                             NavigationLink(value: Route.session(e.id, s.number)) { SessionRow(session: s).card(padding: 14) }
                                 .buttonStyle(.plain)
+                                .transition(.opacity.combined(with: .scale(scale: 0.96)))
                         }
                     }
                 }
@@ -92,9 +114,7 @@ private struct CurrentSessionCard: View {
             }
             .card()
         } else {
-            let n = a.nextIndex + 1, session = store.plan[a.nextIndex]
-            let reps = store.isDemo ? [] : store.progress.reps
-            let doneSets = reps.compactMap { $0 }.count
+            let n = a.nextIndex + 1
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Text("Séance \(n)").font(.display(.title3))
@@ -107,19 +127,6 @@ private struct CurrentSessionCard: View {
                     }
                     .accessibilityLabel("Détails de la séance \(n)")
                     .padding(.vertical, -10) // keep the header row height
-                }
-                Text(doneSets > 0 ? "\(doneSets) / \(session.sets.count) séries faites"
-                     : "\(a.text.capitalizedFirst) · \(estimateDuration(session))")
-                    .font(.footnote).foregroundStyle(Theme.muted)
-                HStack(spacing: 4) {
-                    ForEach(session.sets.indices, id: \.self) { j in
-                        let done = j < reps.count && reps[j] != nil
-                        Text(formatTarget(session.sets[j], j, session.sets.count))
-                            .font(.subheadline.weight(.medium)).monospacedDigit()
-                            .foregroundStyle(done ? Theme.onPrimary : .white)
-                            .frame(maxWidth: .infinity, minHeight: 40)
-                            .background(done ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.surface2), in: .rect(cornerRadius: 10))
-                    }
                 }
                 PrimaryButton(title: store.workoutInProgress ? "Reprendre la séance" : "Commencer la séance", systemImage: "play.fill") {
                     model.push(store.isDemo ? .welcome(e.id) : .workout(e.id))
